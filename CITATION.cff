@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using the metadata below."
+type: software
+title: "Sub-Quadratic Rooted Diagonal Graceful Span for Arbitrary Trees and Linear Span for Arbitrary Spiders"
+version: 1.0.0
+date-released: 2026-12-11
+authors:
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+repository-code: "https://github.com/zxcipo753/subquadratic-rooted-diagonal-graceful-trees"
+keywords:
+  - graceful tree conjecture
+  - graceful labeling
+  - rooted diagonal labeling
+  - spider trees
+  - graph labeling
+license: MIT
