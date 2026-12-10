@@ -3,8 +3,8 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-11",
-  "version": "1.0.0",
-  "description": "We study the rooted diagonal graceful span B_diag(S, r), the least integer N for which a rooted m-vertex tree (S, r) admits an injective labeling f: V(S) -> {0, 1, ..., N} with f(r) = 0 whose non-root vertex labels coincide with its edge differences, V+(f) = E-(f). Equivalently, attaching N + 1 - m pendant leaves at r yields an exact graceful labeling of the padded tree. We prove four deterministic, unconditional theorems: (1) a sub-quadratic universal bound B_diag(m) = O(m^{2 - 1/65537}) for all rooted m-vertex trees regardless of maximum degree or height, obtained via two-anchor virtual-edge skipping, partial promotion at low vertices, factor-{1,2,4}-avoiding hyperplane selection, and a universal two-level deferred finish; (2) an exact linear bound B_diag(S, r) <= 16 * 10^9 (m + 1) for every m-vertex spider of arbitrary mixed arm lengths and arbitrary root (central or non-central), obtained via decreasing-remaining-task-size scheduling and lazy arm initialization; (3) an explicit degree-independent bound B_diag(m) <= 3 * 10^6 m^2 ceil(log_2(2m)) via zero-halving k-branching blocks and prime-divisor progression avoidance together with a tree-profile bound yielding linear span for complete binary and ternary trees; and (4) an explicit bit-length linear packing B_diag(S, r) <= 1000(m-1) for center-rooted mixed spiders of arm lengths 2^{q_i} - 1.",
+  "version": "1.1.0",
+  "description": "We study the rooted diagonal graceful span B_diag(S, r), the least integer N for which a rooted m-vertex tree (S, r) admits an injective labeling f: V(S) -> {0, 1, ..., N} with f(r) = 0 whose non-root vertex labels coincide with its edge differences, V+(f) = E-(f). Equivalently, attaching N + 1 - m pendant leaves at r yields an exact graceful labeling of the padded tree with zero at r. We prove four deterministic, unconditional theorems: (1) a sub-quadratic universal bound B_diag(m) = O(m^{2 - 1/65537}) for all rooted m-vertex trees regardless of maximum degree or height, obtained via two-anchor virtual-edge skipping (bypassing the single-anchor serial quadratic drop obstruction), partial promotion at low vertices, factor-{1,2,4}-avoiding hyperplane selection, and a universal two-level deferred finish; (2) an exact linear bound B_diag(S, r) <= 16 * 10^9 (m + 1) for every m-vertex spider of arbitrary mixed arm lengths and arbitrary root (central or non-central), obtained via decreasing-remaining-task-size scheduling and lazy arm initialization; (3) an explicit degree-independent bound B_diag(m) <= 3 * 10^6 m^2 ceil(log_2(2m)) via zero-halving k-branching blocks and prime-divisor progression avoidance together with a tree-profile bound yielding linear span for complete b-ary trees at any root; and (4) an explicit bit-length linear packing B_diag(S, r) <= 1000(m-1) for center-rooted mixed spiders of arm lengths 2^{q_i} - 1.",
   "creators": [
     {
       "name": "Wu, Peiwei",
@@ -25,7 +25,7 @@
   "license": "cc-by-4.0",
   "related_identifiers": [
     {
-      "identifier": "https://github.com/zxcipo753/subquadratic-rooted-diagonal-graceful-trees/tree/v1.0.0",
+      "identifier": "https://github.com/zxcipo753/subquadratic-rooted-diagonal-graceful-trees/tree/v1.1.0",
       "relation": "issupplementto",
       "scheme": "url"
     }

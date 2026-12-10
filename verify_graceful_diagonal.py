@@ -403,7 +403,37 @@ def verify_pass2_theorem1_constants():
         check(leaf_min > 0, f"Finishing positivity failed at m={m_val}")
         check(75 * m_val < 100 * (m_val + 1), f"Hyperplane count failed at m={m_val}")
 
-    print("[PASS] Theorem 1.2 exact asymptotic constants (u=65536, alpha=65536/65537) verified.")
+    # 6. Verify the 13-edge worked numerical virtual-edge substitution (Section 4.1)
+    pilot = [200, 27, 173, 146]
+    pilot_diffs = [abs(pilot[i] - pilot[i + 1]) for i in range(3)]
+    check(sorted(pilot_diffs) == sorted(pilot[1:]), "Worked pilot diff multiset mismatch")
+    fwd = [173, 5, 168, 163, 8, 155, 147]
+    bwd = [146, 6, 140, 134, 7, 127, 120]
+    fwd_diffs = [abs(fwd[i] - fwd[i + 1]) for i in range(6)]
+    bwd_diffs = [abs(bwd[i] - bwd[i + 1]) for i in range(6)]
+    join_diff = abs(fwd[-1] - bwd[-1])
+    check(join_diff == abs(173 - 146) == 27, "Worked joining edge mismatch")
+    new_verts = fwd[1:] + bwd[1:]
+    check(len(set(new_verts)) == 12, "Worked substitution labels not distinct")
+    check(sorted(fwd_diffs + bwd_diffs + [join_diff]) == sorted(new_verts + [27]), "Worked 13-edge accounting mismatch")
+
+    # 7. Exact theorem-parameter proper partial-promotion regression (Section 6: u=65536, eps=1/1024, s=2^14=16384)
+    #    Tree at b has child sizes (s-21, 16, 3, 1) -> side sizes (16, 3, 1) after heavy star branch.
+    #    Test exact integer predicate [1024*(k+2)]^(u+1) * s_{k+1}^u <= s^u:
+    s_reg = 1 << 14
+    side_sizes = [16, 3, 1]
+    check(sum([s_reg - 21] + side_sizes) == s_reg - 1, "Regression tree child sum mismatch")
+    # Check k=0 fails (s_1 = 16): [2048]^(u+1) * 16^u > (2^14)^u  <=> 2^{11*(u+1) + 4u} > 2^{14u} <=> 15u + 11 > 14u!
+    check(11 * (u + 1) + 4 * u > 14 * u, "k=0 should fail at exact theorem parameters")
+    # Check k=1 passes (s_2 = 3): [3072]^(u+1) * 3^u <= (2^14)^u
+    # Exact exponent reduction: 3072 = 3 * 2^10, so LHS = 3^{2u+1} * 2^{10u+10}, RHS = 2^{14u}
+    # <=> 3^{2u+1} <= 2^{4u - 10} (exact big-int comparison in Python!)
+    check(pow(3, 2 * u + 1) <= (1 << (4 * u - 10)), "k=1 should pass at exact theorem parameters (u=65536)")
+    # Verify necessary size bound for k >= 1 with height-2 unpromoted child (s_{k+1} >= 3):
+    # [3072]^(u+1) * 3^u <= s^u -> s >= 3 * 3072^{1/alpha} > 9216
+    check(pow(3072, u + 1) * pow(3, u) > pow(9216, u), "Size lower bound s > 9216 failed")
+
+    print("[PASS] Theorem 1.2 exact asymptotic constants (u=65536), 13-edge substitution, and exact s=2^14 proper partial-promotion regression verified.")
 
 
 def ceil_s_alpha(s, num, den):
@@ -1306,7 +1336,7 @@ def main():
         tot_skips += st["virtual_skips"]
     check(tot_t2 > 0 and tot_skips > 0 and tot_prom > 0,
           f"Expected Type II, skips, and partial promotions to trigger! stats={(tot_t1, tot_t2, tot_prom, tot_skips)}")
-    print(f"[PASS] Theorem 1.2 live engine: ALL {len(cases) + 1} adversarial trees PASSED "
+    print(f"[PASS] Theorem 1.2 live engine (scaled test parameters alpha=4/5, eps=1/100): ALL {len(cases) + 1} adversarial trees PASSED "
           f"(TypeI={tot_t1}, TypeII={tot_t2}, virtual_skips={tot_skips}, partial_promotions={tot_prom}).")
 
     # 4. Verify Theorem 1.3 (EXACT LINEAR O(m) arbitrary-length, arbitrary-root spiders!)

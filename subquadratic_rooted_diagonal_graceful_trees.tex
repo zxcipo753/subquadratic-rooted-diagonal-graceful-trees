@@ -4,30 +4,26 @@
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage[margin=2.35cm]{geometry}
-\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,
+  citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
 \newtheorem{theorem}{Theorem}[section]
-\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\newcommand{\ZZ}{\mathbb{Z}}
-\newcommand{\NN}{\mathbb{N}}
-\newcommand{\RR}{\mathbb{R}}
-\DeclareMathOperator{\diam}{diam}
+\newcommand{\Bd}{B_{\mathrm{diag}}}
+\newcommand{\ms}[1]{\{\!\{#1\}\!\}}
+\newcommand{\eps}{\varepsilon}
 \DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\diam}{diam}
 
 \title{Sub-Quadratic Rooted Diagonal Graceful Span for Arbitrary Trees and Linear Span for Arbitrary Spiders}
-
 \author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
-
 \date{December 11, 2026}
 
 \begin{document}
@@ -35,441 +31,1240 @@
 \maketitle
 
 \begin{abstract}
-A rooted $m$-vertex tree $(S, r)$ admits an exact graceful labeling of the padded tree obtained by attaching $N + 1 - m$ pendant leaves to $r$ if and only if $S$ admits a \emph{rooted diagonal labeling} into $\{0, 1, \dots, N\}$: an injective map $f \colon V(S) \to \{0, 1, \dots, N\}$ with $f(r) = 0$ whose set of non-root vertex labels coincides with its set of absolute edge differences, $V^+(f) = E^-(f)$. Let $B_{\mathrm{diag}}(S)$ denote the least such integer $N$, and $B_{\mathrm{diag}}(m) = \max_{|V(S)|=m} B_{\mathrm{diag}}(S)$. We prove four deterministic, unconditional theorems on $B_{\mathrm{diag}}$:
-\begin{enumerate}[label=\textup{(\roman*)}]
-\item \emph{Sub-quadratic universal bound:} $B_{\mathrm{diag}}(m) = O\bigl(m^{2 - 1/65537}\bigr)$ for every rooted $m$-vertex tree, regardless of maximum degree or height. Consequently, every $n$-vertex tree consisting of an arbitrary rooted core of size $m \le c\, n^{1/(2 - 1/65537)}$ padded with pendant leaves at its root is exactly graceful. The proof introduces a \emph{two-anchor virtual-edge skipping} operation that bypasses the $\Omega(m^2)$ single-anchor serial barrier, coupled with \emph{partial promotion} at high-degree low vertices, factor-$\{1,2,4\}$-avoiding hyperplane selection, and a universal two-level deferred finish.
-\item \emph{Exact linear span for arbitrary spiders:} $B_{\mathrm{diag}}(S) \le 16 \cdot 10^9 (m + 1)$ for every $m$-vertex spider $S$ of arbitrary mixed arm lengths and arbitrary root (central or non-central), via decreasing-remaining-task-size scheduling and lazy arm initialization. Thus every tree formed by padding a linear-sized arbitrary spider core with pendant leaves at any vertex is exactly graceful.
-\item \emph{Explicit degree-independent quadratic-logarithmic and tree-profile bounds:} $B_{\mathrm{diag}}(m) \le 3 \cdot 10^6 m^2 \lceil \log_2(2m) \rceil$ via zero-halving $k$-branching blocks and prime-divisor progression avoidance (independent of $k$), together with a profile bound $4M \le 400\bigl[(d+12)m + 2 + (d+1)^2 \sum_{a=1}^h (b_{a+3}+1)\bigr]$ giving linear diagonal span $O_d(m)$ for bounded-nonroot-degree trees with exponentially growing depth profiles (such as complete binary and ternary trees) and $O(m\log^2 m)$ for edge-subdivided binary trees.
-\item \emph{Explicit bit-length linear packing:} For center-rooted spiders whose arm lengths have the form $P_i = 2^{q_i} - 1$ ($q_i \ge 3$ odd), an explicit bit-length formula $F(P-i) = p - gi - A(1 + \lfloor \log_2 i \rfloor)$ with dyadic residue classes and modulo-$5$ scale recovery achieves $B_{\mathrm{diag}}(S) \le 1000(m-1)$.
-\end{enumerate}
+We seek distinct nonnegative integer labels on a rooted tree, with zero
+at the root, for which the nonzero labels are exactly the absolute edge
+differences. Such a labeling of span at most \(N\) extends to an exact
+graceful labeling on \(N+1\) vertices by attaching all missing labels as
+pendant leaves at the root. We prove that every rooted \(m\)-vertex tree
+has such a labeling of span \(O(m^{2-1/65537})\). The construction
+replaces a virtual edge between two fixed vertices by a labeled path
+that preserves their old difference and supplies one additional
+difference per new vertex. Partial promotion at branching vertices
+makes the exponent independent of maximum degree. For spiders,
+scheduling the path replacements by decreasing size gives the explicit
+bound \(16\cdot10^9(m+1)\) for arbitrary arm lengths and any prescribed
+root. We also give a simpler bound of
+\(3\cdot10^6m^2\lceil\log_2(2m)\rceil\) with a depth-profile
+refinement, and a direct bit-length construction of span \(1000(m-1)\)
+for center-rooted spiders with mixed arm lengths \(2^q-1\), \(q\ge3\)
+odd. All four constructions are deterministic.
 \end{abstract}
 
 \section{Introduction}
 
-An $n$-vertex tree $T$ is \emph{graceful} if there exists a bijection $f \colon V(T) \to \{0, 1, \dots, n-1\}$ such that the induced edge differences $\{|f(u) - f(v)| : uv \in E(T)\}$ equal $\{1, 2, \dots, n-1\}$. Introduced by Rosa~\cite{Ros67} and Kotzig in the 1960s, the Graceful Tree Conjecture asserts that every tree is graceful. Despite major progress on restricted structural families---including caterpillars~\cite{Ros67}, trees of diameter at most five~\cite{HH01}, and restricted spider families~\cite{Niu26,SZ26,Rof26}---as well as asymptotic range-relaxed embeddings into $\{0, 1, \dots, (1+\varepsilon)n\}$~\cite{AAGH20,LPW26} and cyclic decompositions~\cite{MPS21}, exact gracefulness remains wide open for general trees, even of bounded maximum degree.
+A graceful labeling of an \(n\)-vertex tree is a bijection onto
+\(\{0,\ldots,n-1\}\) whose absolute edge differences are
+\(1,\ldots,n-1\). The graceful tree conjecture, originating in the
+work on graph valuations of Rosa~\cite{Ros67}, asks whether every tree
+has such a labeling. Exact results include caterpillars~\cite{Ros67}
+and trees of diameter at most five~\cite{HH01}; for results on
+particular spider families see Niu~\cite{Niu26}, Shan and
+Zhong~\cite{SZ26}, and Rofa~\cite{Rof26}. Approximation questions
+concerning the label range or the number of distinct differences are
+studied by Adamaszek, Allen, Grosu and Hladk\'y~\cite{AAGH20} and
+Letzter, Pokrovskiy and Williams~\cite{LPW26}. The cyclic decomposition
+theorem of Montgomery, Pokrovskiy and Sudakov~\cite{MPS21} addresses a
+different embedding problem.
 
-A closely related problem is embedding an arbitrary $m$-vertex tree $S$ into an exact graceful tree with as few extra vertices as possible. When extra edges may be attached at arbitrary intermediate vertices across $S$, Okechukwu~\cite{Oke26} recently proved that a graceful supertree with at most $2m - \diam(S)$ edges always exists. Requiring all added vertices to be \emph{pendant leaves attached at a single prescribed root $r \in V(S)$} is substantially more rigid and admits a clean algebraic characterization.
+Here the label range may be large on a given tree, but we require an
+exact graceful labeling after a specified enlargement. Graceful
+supertree constructions, as in Okechukwu~\cite{Oke26}, can use
+attachments at intermediate vertices. Our enlargement permits only
+pendant leaves, all at a single vertex specified in advance.
 
-\begin{lemma}[Diagonal padding criterion]\label{lem:diag-crit}
-Let $(S, r)$ be a rooted $m$-vertex tree, and let $f \colon V(S) \to \{0,\dots,N\}$ be an injection with $f(r) = 0$. Write $V^+(f) = f(V(S) \setminus \{r\})$ and $E^-(f) = \{|f(u) - f(v)| : uv \in E(S)\}$. Attaching $N + 1 - m$ pendant leaves at $r$ yields an exact graceful labeling of the padded $(N+1)$-vertex tree extending $f$ if and only if
-\begin{equation}\label{eq:diag}
- V^+(f) = E^-(f).
-\end{equation}
+Let \(S\) be a tree of order \(m\) rooted at \(r\). For an injection
+\(f:V(S)\to\{0,\ldots,N\}\) with \(f(r)=0\), put
+\[
+ V^+(f)=\{f(x):x\ne r\},\qquad
+ E^-(f)=\{|f(x)-f(y)|:xy\in E(S)\}.
+\]
+We call \(f\) \emph{rooted diagonal} if \(V^+(f)=E^-(f)\).
+Equivalently the equality holds as multisets: the vertex side has
+\(m-1\) distinct members and there are exactly \(m-1\) edges. We
+write \(\uplus\) for multiset sum.
+
+\begin{lemma}[Diagonal padding criterion]\label{lem:padding}
+For \(N\ge m-1\), attach \(N+1-m\) leaves to \(r\). An injection \(f\)
+as above extends to a graceful labeling of the enlarged tree if and
+only if \(f\) is rooted diagonal. In particular, existence on the
+enlarged tree \emph{with zero at \(r\)} is equivalent to existence of a
+rooted diagonal labeling on \(S\) of span at most \(N\).
 \end{lemma}
 
 \begin{proof}
-Because every label in $\{0, 1, \dots, N\} \setminus (V^+(f) \cup \{0\})$ must be assigned to one of the $N + 1 - m$ added leaves at $r$, and an edge from $r$ (labeled $0$) to a leaf labeled $x$ contributes difference $x$, the remaining differences needed from $S$ are precisely $V^+(f)$. Since $|V^+(f)| = m - 1 = |E(S)|$, the multiset of edge differences on $S$ has no repetitions and complements $\{1,\dots,N\} \setminus V^+(f)$ if and only if $E^-(f) = V^+(f)$.
+The new vertices must receive the labels in
+\(A=\{1,\ldots,N\}\setminus V^+(f)\). In any order, these labels give
+precisely the differences in \(A\) on the new edges, since their common
+parent has label zero. The original edges must therefore supply every
+member of \(V^+(f)\) once, which is both necessary and sufficient.
+Restriction proves the existence assertion in the reverse direction.
 \end{proof}
 
-An injection $f \colon V(S) \to \{0, 1, \dots, N\}$ satisfying $f(r) = 0$ and \eqref{eq:diag} is called a \emph{rooted diagonal labeling} of $(S, r)$. Let $B_{\mathrm{diag}}(S, r)$ be the least $N$ admitting one, and set $B_{\mathrm{diag}}(m) = \max_{|V(S)|=m} B_{\mathrm{diag}}(S, r)$. Note that $B_{\mathrm{diag}}(S, r) = m - 1$ holds if and only if $S$ admits a graceful labeling with $f(r) = 0$ ($0$-rotatability at $r$).
-
-If one attempts to construct rooted diagonal labelings recursively using local halvings $p/2 \pm j$ along a heavy-light decomposition (combined with the three-edge path block $p, t, p-t, p-2t$), each light edge loses a factor of $4$ in scale, yielding $B_{\mathrm{diag}}(m) = O(m^4 \log m)$ and exact gracefulness only for cores of size $O((n/\log n)^{1/4})$. Eliminating halving along the recursion via $k$-branching blocks (Section~\ref{sec:quad}) reduces this to $O(m^2 \log m)$, but hits a fundamental serial barrier: in any self-contained local diagonal block anchored at a single positive label $p > 0$ (where new differences equal new labels), the maximum new label cannot exceed $p$ (otherwise no edge can realize it as a difference without using $0$, which is already fixed at the root $r$). Consequently, concatenating $s = \Theta(m)$ bounded-size blocks with distinct positive steps $t_1, \dots, t_s$ down a path forces an accumulated drop $\sum_{i=1}^s t_i = \Omega(m^2)$.
+Write \(\Bd(S,r)\) for the least possible span, and set
+\(\Bd(m) = \max\{\Bd(S,r) : |V(S)| = m\}\). The lower bound \(m-1\)
+is attained precisely when \(S\) itself has a graceful labeling with
+zero at \(r\). We do not require a converse to Lemma~\ref{lem:padding}
+for graceful labelings that place zero elsewhere.
 
 \subsection*{Main results}
 
-Our main contribution breaks this quadratic barrier for completely arbitrary rooted trees, and resolves the linear-span problem completely for arbitrary spiders with arbitrary rootings.
-
-\begin{theorem}[Sub-quadratic universal rooted diagonal span]\label{thm:subquad}
-There exists an absolute constant $C > 0$ such that for every $m$-vertex tree $S$ and every root $r \in V(S)$,
+\begin{theorem}[Sub-quadratic universal span]\label{thm:sub}
+There is an absolute \(C\) such that for every \(m\)-vertex tree and
+every root,
 \[
- B_{\mathrm{diag}}(S, r) \le C\, m^{\,2 - 1/65537}.
+                  \Bd(S,r)\le C m^{2-1/65537}.
 \]
-Consequently, every $n$-vertex tree formed from an arbitrary rooted $m$-vertex core $(S, r)$ by attaching $n - m$ pendant leaves to $r$ is exactly graceful whenever $C m^{2 - 1/65537} \le n - 1$, covering arbitrary cores of order up to $\Omega\bigl(n^{1/(2 - 1/65537)}\bigr)$.
+Consequently, padding any such core to order \(n\) at \(r\) gives an
+exactly graceful tree whenever \(C m^{2-1/65537}\le n-1\).
 \end{theorem}
 
-The key new mechanism behind Theorem~\ref{thm:subquad} is a \emph{two-anchor virtual-edge skipping} operation (Section~\ref{sec:subquad}): rather than walking serially through a long spine segment, a pilot skips directly across a weight-bounded sub-segment to a high endpoint, leaving a virtual edge whose difference $|a-b|$ is later preserved by growing pilots inward from \emph{both} anchors $a, b$ with matched total drops $\sum c_i t_i = \sum e_j u_j = \lambda$. At high-degree low vertices, a \emph{partial promotion} inequality $(k+2)s_{k+1}^\alpha \le \varepsilon s^\alpha$ caps the progression length at an absolute constant $R + 2$ ($R = 2^{65536}$) while funding all unpromoted subtrees from the low vertex. We emphasize honestly that the constant $C$ arising from $R = 2^{65536}$ is astronomically large, so Theorem~\ref{thm:subquad} is an asymptotic exponent breakthrough rather than a small-$m$ bound.
+The saving in the exponent comes from skipping a weighted portion of
+a path without charging traversal of that portion to the label at its
+far endpoint. The implied constant, which uses \(R=2^{65536}\), is
+astronomical. The improvement is asymptotic: it gives a guaranteed
+arbitrary core size of order \(n^{1/(2-1/65537)}\), not a useful
+numerical crossover point.
 
-For spiders (trees with at most one vertex of degree $\ge 3$), eliminating side promotions and scheduling skipped intervals in \emph{decreasing order of remaining task size} removes the logarithmic collision overhead and yields a clean, explicit linear bound for all arm lengths and all roots.
+A \emph{spider} is a tree with at most one vertex of degree at least
+three. Its center in our terminology is that vertex if it exists; on
+a path any vertex can serve as center. Arms from the center are
+measured in edges.
 
-\begin{theorem}[Exact linear diagonal span for arbitrary spiders]\label{thm:spider-lin}
-Let $S$ be any $m$-vertex spider (with completely arbitrary arm lengths) and let $r \in V(S)$ be any vertex (central or non-central). Then
+\begin{theorem}[Linear span for arbitrary spiders]\label{thm:spider}
+For every \(m\)-vertex spider \(S\) and every \(r\in V(S)\),
 \[
- B_{\mathrm{diag}}(S, r) \le 16 \cdot 10^9 (m + 1).
+                      \Bd(S,r)\le 16\cdot10^9(m+1).
 \]
-Consequently, every $n$-vertex tree obtained from an arbitrary $m$-vertex spider by attaching $n - m$ pendant leaves to any single vertex $r$ is exactly graceful whenever $16 \cdot 10^9 (m + 1) \le n - 1$ (a linear-sized spider core).
+There is no restriction on the lengths or multiplicities of the arms.
+Padding at \(r\) to order \(n\) gives an exactly graceful tree if
+\(16\cdot10^9(m+1)\le n-1\).
 \end{theorem}
 
-Because the constant in Theorem~\ref{thm:subquad} is huge, we also provide two sharper explicit constructions: a practical degree-independent $O(m^2 \log m)$ algorithm with a tree-profile refinement that already achieves linear span on complete binary and ternary trees, and a direct bit-length formula giving constant $1000$ on mixed dyadic-length spiders.
+We give two further bounds with smaller explicit constants. In the
+first, depth and child counts refer to the prescribed rooting.
 
-\begin{theorem}[Explicit quadratic-logarithmic and tree-profile bounds]\label{thm:quad}
-Let $S$ be an $m$-vertex tree rooted at $r$ with height $h$, maximum non-root child count $d$, and $b_j$ vertices at distance at most $j$ from $r$ (setting $b_j = m$ for $j \ge h$). Then a single deterministic algorithm produces a rooted diagonal labeling of $(S, r)$ with span
-\[
- B_{\mathrm{diag}}(S, r) \le \min\!\left\{\, 3 \cdot 10^6\, m^2 \lceil \log_2(2m) \rceil,\;\; 400\!\left[(d+12)m + 2 + (d+1)^2 \sum_{a=1}^h (b_{a+3} + 1)\right] \right\}.
-\]
-In particular, bounded non-root degree with $\sum_{a=1}^h b_{a+3} \le K m$ (such as complete binary or ternary trees) yields linear diagonal span $O_{d,K}(m)$, and edge-subdivided binary trees of diameter $O(\log^2 m)$ have diagonal span $O(m\log^2 m)$.
+\begin{theorem}[Quadratic-logarithmic and profile bounds]\label{thm:quad}
+Let \(h\) be the height, \(d\) the maximum number of children of a
+non-root vertex (zero for the one-vertex tree), and \(b_j\) the number
+of vertices at depth at most \(j\), with \(b_j=m\) for \(j\ge h\).
+One algorithm achieves both bounds
+\begin{align*}
+ \Bd(S,r)&\le 3\cdot10^6m^2\lceil\log_2(2m)\rceil,\\
+ \Bd(S,r)&\le 400\left[(d+12)m+2+
+                     (d+1)^2\sum_{a=1}^h(b_{a+3}+1)\right].
+\end{align*}
+In particular the span is \(O_{d,K}(m)\) if
+\(\sum_{a=1}^h b_{a+3}\le Km\). The profile bound gives linear span on
+complete binary and ternary trees, and \(O(m\log^2 m)\) on
+edge-subdivided binary trees of diameter \(O(\log^2 m)\).
 \end{theorem}
 
-\begin{theorem}[Bit-length linear packing for mixed dyadic spiders]\label{thm:bitlen}
-Let $S$ be an $m$-vertex spider rooted at its center whose arm lengths $P_1, \dots, P_\ell$ each have the form $P_i = 2^{q_i} - 1$ with odd $q_i \ge 3$ (with arbitrary repetitions and mixtures), and set $s = \sum_{i=1}^\ell P_i = m - 1 > 0$. Then $B_{\mathrm{diag}}(S, r) \le 1000 s$.
+\begin{theorem}[Bit-length packing]\label{thm:bit}
+Suppose \(S\) is rooted at its center and every arm has length
+\(P_i=2^{q_i}-1\) for some odd \(q_i\ge3\). For
+\(s=\sum_i P_i=m-1>0\) one has \(\Bd(S,r)\le1000s\), with arbitrary
+repetitions and mixtures of these lengths.
 \end{theorem}
 
-\begin{remark}[Leaf neighbors versus vertex degree]\label{rem:leaf-deg}
-Given an arbitrary $n$-vertex tree $T$ and a candidate hub $r$, deleting all pendant leaf neighbors of $r$ produces the rooted core $(S, r)$ to which Lemma~\ref{lem:diag-crit} applies. Writing $k = n - 1 - \deg_T(r)$ for the number of vertices at distance at least $2$ from $r$, there are at most $k$ non-leaf neighbors of $r$, so $m = |V(S)| \le 1 + 2k$. This bound is sharp when every non-leaf branch at $r$ is a two-edge path (e.g., subdivided stars $K_{1,b}^{(1)}$ have linear degree at the center yet zero leaf neighbors). Thus diagonal padding counts \emph{leaf neighbors} of $r$, and even a linear diagonal bound $B_{\mathrm{diag}}(m) \le Cm$ implies degree-only exactness under $C(1 + 2k) \le n - 1$, not for arbitrary linear-degree hubs without pendant leaves.
+For order one the label is zero. For order two use zero and one. For
+order three the path has labels \(1,0,2\) in path order at a middle
+root, and \(0,2,1\) starting at an end root. These attain \(m-1\);
+Theorem~\ref{thm:bit} has no instance of these orders.
+
+\begin{remark}[Leaf neighbors, not degree]\label{rem:degree}
+In an \(n\)-vertex tree \(T\), delete all leaf neighbors of \(r\).
+If \(k=n-1-\deg_T(r)\), exactly \(k\) vertices are at distance at
+least two. Each non-leaf neighbor has a different branch containing
+at least one of them. The remaining core thus has
+\(m\le1+2k\), sharply when all nontrivial branches are two-edge
+paths. In particular a once-subdivided star \(K_{1,b}^{(1)}\) can
+have linear degree at its center and no leaf neighbors there.
+Even a hypothetical bound \(\Bd(m)\le Cm\) would give by this count
+the degree-only sufficient condition \(C(1+2k)\le n-1\), not
+exactness for every linear-degree hub.
 \end{remark}
 
-\subsection*{Organization}
-Section~\ref{sec:quad} proves Theorem~\ref{thm:quad}. Section~\ref{sec:bitlen} proves Theorem~\ref{thm:bitlen}. Section~\ref{sec:subquad} introduces the two-anchor virtual-edge skipping and partial-promotion engine and proves Theorem~\ref{thm:subquad}. Section~\ref{sec:spider-lin} proves Theorem~\ref{thm:spider-lin}. Section~\ref{sec:verif} summarizes adversarial stress tests across five extremal tree families and computational verification.
+We first prove Theorems~\ref{thm:quad} and~\ref{thm:bit}, then give
+the two-anchor construction for Theorem~\ref{thm:sub} and its
+size-scheduled specialization for Theorem~\ref{thm:spider}. Ties in
+all constructions may be resolved by a fixed input ordering.
 
-\section{Degree-independent \texorpdfstring{$O(m^2 \log m)$}{O(m\string^2 log m)} and tree-profile bounds}\label{sec:quad}
+\section{A degree-independent construction and its depth profile}\label{sec:quad}
 
-To avoid halving down long recursive paths without losing control over unbounded degrees, we label vertices using a high band $M - z$ (parametrized by a nonnegative integer \emph{index} $z$, with $M$ chosen only after all indices are fixed) and a low band of positive integer \emph{steps} $t$.
+In naive heavy--light accounting, a half split \(p/2\pm j\) halves
+the nominal label available at a light attachment and can double the
+common denominator. Thus the coarse integral-span budget pays a
+factor four per light level: with at most \(\lfloor\log_2 m\rfloor\)
+light edges (a non-largest child has at most half the subtree), a
+serial allowance \(O(m^2\log(2m))\) gives only
+\(O(m^4\log(2m))\) in this accounting. We instead absorb \emph{all}
+children of a low vertex into one progression \(p-it\), so that no
+recursive half split is needed there. Primes certify avoidance of old
+indices for the entire progression without charging its length to
+the step search.
 
 \subsection{The zero-halving \texorpdfstring{$k$}{k}-branching block}
 
-Suppose $p = M - z$ is an already labeled high parent and $b$ is an unembedded child of $p$ having a descendant at distance $2$ below it. Let $c_1, \dots, c_k$ be \emph{all} children of $b$, ordered so that $c_k$ has at least one child $w$. For a positive integer step $t$ with $p - (k+1)t > t > 0$, assign
-\begin{equation}\label{eq:branch-block}
- f(b) = t, \qquad f(c_i) = p - i t \quad (1 \le i \le k), \qquad f(w) = p - (k+1)t.
+Represent a high label by \(p=M-z\), with integer index \(z\ge0\);
+we need not choose \(M\) until all indices are known. Suppose an
+unembedded child \(b\) of this anchor has a descendant two edges
+below it. List all children of \(b\) as \(c_1,\ldots,c_k\), choosing
+\(c_k\) with a child \(w\). For a step \(t>0\) place
+\begin{equation}\label{eq:block}
+ f(b)=t,\qquad f(c_i)=p-it\quad(1\le i\le k),\qquad
+ f(w)=p-(k+1)t .
 \end{equation}
-The new labels are $\{t, p-t, p-2t, \dots, p-(k+1)t\}$. On the $k + 2$ new edges $pb, bc_1, \dots, bc_k, c_k w$, the absolute differences are respectively
+Assuming \(p-(k+1)t>t\), the edges from \(p\) to \(b\), from \(b\)
+to \(c_1,\ldots,c_k\), and from \(c_k\) to \(w\) supply, respectively,
 \[
- p - t,\quad p - 2t,\quad \dots,\quad p - (k+1)t,\quad t,
+               p-t,\quad p-2t,\ldots,p-(k+1)t,\quad t .
 \]
-which equal the new labels identically. Crucially, because \emph{every} child of $b$ is absorbed into the block, no further work remains at the low vertex $b$ regardless of $k$, and every vertex where recursion continues ($c_1, \dots, c_k, w$) is high.
+These are the \(k+2\) new labels, each once. All vertices of the
+block at which children might still be added are high.
 
-\subsection{Index algorithm and prime-divisor step bound}
+\subsection{Choice of indices and steps}
 
-For $m = 1$, set $f(r) = 0$. For $m \ge 2$, fix an input ordering of $V(S)$ to break ties and proceed as follows:
-\begin{enumerate}[leftmargin=1.8em]
-\item Assign $f(r) = 0$, and give the children of $r$ distinct high indices $0, 1, \dots, \deg(r) - 1$. Initialize the used index set $H = \{0, \dots, \deg(r)-1\}$ and used step set $L = \varnothing$.
-\item Process high vertices in order of nondecreasing original depth in $S$. At a high vertex of index $z$, examine each still-unembedded child $b$. If $b$ has a descendant at distance $2$ below it, select a child $c_k$ of $b$ with a child $w$, list the remaining children of $b$ as $c_1, \dots, c_{k-1}$, and choose the \emph{least positive integer} $t$ such that
+Take \(m\ge2\). Label the root zero and give its children the indices
+\(0,\ldots,\deg(r)-1\). Keep a set \(H\) of all assigned high indices
+and a set \(L\) of all assigned steps, initially empty for \(L\).
+Process high vertices by nondecreasing original depth. For each as
+yet unembedded child \(b\) of the current high vertex, do the following.
+\begin{enumerate}[leftmargin=*]
+\item If \(b\) has height at least two, use \eqref{eq:block} with the
+least positive integer \(t\notin L\) for which
 \[
- t \notin L \qquad \text{and} \qquad \{z + t, z + 2t, \dots, z + (k+1)t\} \cap H = \varnothing.
+               z+it\notin H\qquad(1\le i\le k+1).
 \]
-Add $t$ to $L$, add $z + it$ ($1 \le i \le k+1$) to $H$, assign the block \eqref{eq:branch-block} (with indices $z + it$ on $c_1, \dots, c_k, w$), and queue the $k+1$ new high vertices by their depths.
-\item Defer every remaining unembedded child $b$ of a high vertex. Each deferred child has height at most $1$ (only leaf children, if any).
+Insert \(t\) in \(L\) and the \(k+1\) new indices in \(H\), and
+schedule the new high vertices at their depths.
+\item Otherwise set aside \(b\) and its children for the finish.
 \end{enumerate}
+Every unembedded child examined has a wholly unembedded subtree:
+each addition to date has met the earlier tree just at its anchor.
+In particular, when \(c_k\) is processed, its already assigned
+child \(w\) is not assigned again.
 
-Notice that in Step~2, each unembedded child $b$ has its entire descendant subtree unembedded (blocks attach only at their anchor $p$), and the already-embedded child $w$ of $c_k$ is skipped when $c_k$ is later processed.
+A direct count can charge \(k+1\) forbidden integers per old index.
+For a prime candidate, however, all collisions with one old index
+require a prime divisor of the \emph{same} nonzero integer.
 
-\begin{lemma}[Prime-divisor progression avoidance]\label{lem:prime-step}
-Set $\ell = \lceil \log_2(2m) \rceil$ and $Q = 4096 m \ell$. Every step $t$ chosen in Step~2 satisfies $t \le Q$, independently of $k$.
+\begin{lemma}\label{lem:primes}
+Put \(\ell=\lceil\log_2(2m)\rceil\) and \(Q=4096m\ell\). Every
+chosen step is at most \(Q\).
 \end{lemma}
 
 \begin{proof}
-We induct on the blocks processed. Assuming all prior steps are at most $Q$, every index in $H$ lies in $[0, m + mQ]$: root-child indices are at most $m - 1$, each block along an index ancestry increases the index by at most $(k+1)Q$, and the sets of $k+1$ newly created high vertices across blocks are disjoint, summing to at most $m$. For $m \ge 2$,
-\[
- m + mQ = m + 4096 m^2 \lceil \log_2(2m) \rceil \le m + 4096 m^3 \le m^{17}.
-\]
-(Indeed, for $m = 2$, $2 + 4096 \cdot 4 \cdot 2 = 32770 \le 2^{17} = 131072$; for $m \ge 3$, $4097 m^3 \le m^{17}$ since $3^{14} > 4.7 \cdot 10^6$.)
+Suppose all preceding steps are at most \(Q\). Regard each new high
+index as derived directly from its block anchor. Along an ancestry
+a block adds at most \((k+1)Q\), and the sets of \(k+1\) high
+vertices created by the blocks are disjoint. Thus all current indices
+are at most \(m+mQ\). For \(m\ge2\), \(\ell\le m\) since \(2m\le2^m\);
+hence \(m+mQ\le4097m^3\le m^{17}\), using \(2^{14}>4097\).
 
-Consequently, for any $z' \in H \setminus \{z\}$, the nonzero integer $|z' - z| \le m^{17}$ has at most $17$ distinct prime factors strictly exceeding $m$. For a \emph{prime} candidate $t > m$ to collide with $z' \in H$ via $z + it = z'$ ($1 \le i \le k+1$), we must have $t \mid |z' - z|$; hence each $z' \in H$ forbids at most $17$ primes $t > m$, and all of $H$ forbids at most $17m$ primes $> m$, completely independently of $k$. At most $m$ further primes are forbidden by $L$.
+For \(z'\in H\setminus\{z\}\), the integer \(|z'-z|\) has at most
+17 distinct prime factors greater than \(m\), by taking their product.
+A collision \(z+it=z'\) at a prime \(t>m\) requires one of these
+factors. The index \(z\) itself excludes no positive step. Thus \(H\)
+excludes at most \(17m\) such primes and \(L\) at most another \(m\).
 
-Finally, $Q$ is even, and by Erd\H{o}s's elementary prime-counting lower bound,
+For completeness let \(\pi(Q)\) count the primes at most \(Q\).
+Since \(Q\) is even, its central binomial coefficient satisfies
 \[
- \frac{2^Q}{Q + 1} \le \binom{Q}{Q/2} \le Q^{\pi(Q)},
+            \frac{2^Q}{Q+1}\le \binom{Q}{Q/2}\le Q^{\pi(Q)}.
 \]
-since each prime power $p^r \le Q$ contributes at most $1$ to $v_p\bigl(\binom{Q}{Q/2}\bigr)$ by Kummer's theorem, so the total factor from any prime $p \le Q$ is at most $Q$. Using $\log_2(Q+1) \le Q/2$ and $\log_2 Q \le 14\ell$, we obtain $\pi(Q) \ge Q/(28\ell) = 4096 m / 28 > 146 m$, leaving more than $145 m > 18m$ primes in $(m, Q]$. Thus at least one prime $t \in (m, Q]$ is feasible, so the least feasible $t$ satisfies $t \le Q$.
+The first inequality uses the largest term of the binomial sum.
+For the second, at \(p^j\) the contribution
+\(\lfloor Q/p^j\rfloor-2\lfloor(Q/2)/p^j\rfloor\) to the prime
+valuation is zero or one, and vanishes for \(p^j>Q\). Thus the
+factor contributed by each prime is at most \(Q\). Now
+\(\log_2(Q+1)\le Q/2\) (already true for even \(Q\ge6\)), and
+\(\log_2 Q=12+\log_2 m+\log_2\ell\le14\ell\). It follows that
+\[
+              \pi(Q)\ge \frac{Q}{28\ell}=\frac{4096m}{28}>146m .
+\]
+Discarding the primes at most \(m\) leaves more than \(18m\)
+candidates. A feasible prime exists, so the least feasible integer
+is at most \(Q\). This proves the induction without requiring the
+algorithm to test primality.
 \end{proof}
 
-\subsection{Narrow-band finishing and proof of Theorem~\ref{thm:quad}}
+\subsection{A narrow-band finish}
 
-Set $Z = \max H$, $\tau = \max(L \cup \{0\})$, and $M = 100(Z + \tau + 10m + 1)$. Realize all high labels $M - z \in [0.99M, M]$ and step labels $t \in (0, 0.01M]$; these two bands are disjoint and satisfy $p - (k+1)t > t > 0$ at every block.
+Reflection in \(p/2\) interchanges a child label and its difference
+from \(p\). Pairing reflected labels therefore costs no difference;
+only the fixed point \(p/2\) needs advance protection for an odd group.
 
-We finish the deferred vertices in two narrow-band passes. In a pass, we are given distinct labeled parents $p$, each with an unembedded child group:
-\begin{itemize}[leftmargin=1.5em]
-\item Reserve $R = \{p/2 : p \text{ a parent in this pass}\}$.
-\item Partition each parent's children into pairs plus at most one singleton; assign any singleton the label $p/2$.
-\item For each pair, assign $p/2 - j$ and $p/2 + j$ for the least $j \in \{1, \dots, 4m + 1\}$ such that neither value belongs to $R$ or to any previously assigned child label in this pass.
-\end{itemize}
-Because $|R|$ plus previously assigned children in the pass is at most $2m$, each forbidden value excludes at most two integers $j$, leaving at least one valid $j \le 4m + 1$. Each pair supplies its two labels as edge differences interchanged, and each singleton supplies its own label.
+\begin{lemma}[Two narrow bands]\label{lem:bands}
+Suppose all parents of deferred groups have labels in
+\([0.99M,M]\), each deferred child has only leaf children, and
+\(4m+1\le M/100\). Then all deferred vertices can be labeled, level by
+level, in \([0.48M,0.52M]\) and \([0.23M,0.27M]\), respectively.
+Within each level the labels are distinct and its edges supply
+exactly its labels. If the parent labels are integers, all resulting
+denominators divide four.
+\end{lemma}
 
-Run the first pass on high parents and their deferred children, and the second pass on those newly labeled deferred vertices and their leaf children. Since $4m + 1 \le M/100$, the two new bands lie inside $[0.48M, 0.52M]$ and $[0.23M, 0.27M]$, disjoint from each other and from the high and step bands. Multiplying all labels by $4$ clears denominators (dividing $4$) and preserves injectivity and the multiset equality $V^+(f) = E^-(f)$. Since $Z \le m + mQ$ and $\tau \le Q$, the final span satisfies
+\begin{proof}
+In each level collect all children of each distinct parent \(p\) in
+one group. Reserve all parent halves for that level. Split each
+group into pairs and at most one singleton; each singleton gets its
+own parent half. For a pair use \(p/2-j,p/2+j\), taking the least
+positive integer \(j\le4m+1\) avoiding reserved values and all child
+labels already assigned in the level, for both signs. There are at
+most \(2m\) forbidden values and each excludes at most two choices
+of \(j\). The two values of a pair differ, distinct parent halves
+differ, and no pair meets any singleton.
+
+At the first level the half is in \([0.495M,0.5M]\) and the
+perturbation is at most \(0.01M\). At the second, even the larger
+enclosing interval \([0.48M,0.52M]\) for the parents gives the
+asserted band. In each pair both labels are positive and sum to
+\(p\), so each is below \(p\) and its difference is its mate. A
+singleton is its own difference. Two successive halvings give the
+denominator bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quad}]
+The order-one case was settled in the introduction. Otherwise set
 \[
- 4M \le 400\bigl((m+1)Q + 11m + 1\bigr) \le 3 \cdot 10^6 m^2 \ell.
+ Z=\max H,\qquad \tau=\max(L\cup\{0\}),\qquad
+ M=100(Z+\tau+10m+1).
 \]
+Every high label is in \([0.99M,M]\) and every step is in
+\((0,0.01M]\). At an actual block,
+\(p-(k+1)t=M-(z+(k+1)t)\ge M-Z>\tau\ge t>0\).
+No assumption \(Z>0\) is needed: if \(Z=0\), no block has added a
+positive index. The two main bands are disjoint and labels inside
+each are distinct by construction. Lemma~\ref{lem:bands} applies,
+and neither finishing band meets a main band or zero.
 
-For the tree-profile bound of Theorem~\ref{thm:quad}, observe that when processing a high anchor of depth $a$ in BFS order, every block executed so far started at an anchor of depth at most $a$ and only added vertices of depth at most $a + 3$; hence $|L| + |H| \le b_{a+3}$. Simply counting forbidden integers (rather than primes), each element of $H$ forbids at most $k + 1$ positive integers $t$, and $L$ forbids at most $|L|$, so $t \le (k+1)b_{a+3} + 1 \le (d+1)(b_{a+3} + 1)$ and the index increment $(k+1)t$ is at most $(d+1)^2(b_{a+3}+1)$. Along any index ancestry, anchor depths strictly increase across blocks, so summing over $a = 1, \dots, h$ yields $Z \le m + (d+1)^2 \sum_{a=1}^h (b_{a+3} + 1)$, while $\tau \le (d+1)m + 1$. Substituting into $4M = 400(Z + \tau + 10m + 1)$ proves Theorem~\ref{thm:quad}. \qed
-
-\section{Bit-length linear packing for mixed dyadic spiders}\label{sec:bitlen}
-
-To avoid paying a serial drop $\sum t_i = \Omega(m^2)$ on a long path, we design a flexible diagonal path block whose shift parameter $A$ enters the high labels only logarithmically via the bit length $d(i)$.
-
-\begin{lemma}[Flexible bit-length path block]\label{lem:bitlen-block}
-Let $q \ge 3$ be odd, $P = 2^q - 1 = 3k + 1$, $h = (P-1)/2 = 2^{q-1} - 1$, and define $d(0) = 0$ and $d(i) = 1 + \lfloor \log_2 i \rfloor$ for $i > 0$. Consider the $P$-vertex path ordered by tags
+The root edges supplied the root-child labels, each block supplied
+its own new labels, and the two deferred levels do likewise.
+Multiset addition followed by scaling all labels by four proves
+rooted diagonality with integer labels. By Lemma~\ref{lem:primes},
+\(Z\le m+mQ\) and \(\tau\le Q\); hence
 \[
- P,\ 1,\ P-1,\ 2,\ P-2,\ \dots,\ h,\ P-h.
+  4M\le400\big((m+1)Q+11m+1\big)
+        \le 3\cdot10^6m^2\ell .
 \]
-For any integers $g \ge 1$, $A \ge 0$, and $p > 3kg + (q+1)A$, define
-\begin{equation}\label{eq:bitlen}
- F(x) = \begin{cases}
-  A + gx, & 1 \le x \le k, \\
-  p - gi - A d(i), \quad i = P - x, & k < x \le P.
+For the last inequality use \(m+1\le3m/2\) and \(11m+1\le12m\)
+for \(m\ge2\).
+
+For the second estimate, when the current anchor has depth \(a\),
+all blocks so far have started at depth at most \(a\) and added
+vertices of depth at most \(a+3\). The elements counted by
+\(|H|+|L|\) represent different vertices, including the initial
+high vertices at depth one. Thus \(|H|+|L|\le b_{a+3}\).
+Direct counting now gives
+\[
+ t\le |L|+(k+1)|H|+1\le(k+1)b_{a+3}+1,\qquad
+ (k+1)t\le(d+1)^2(b_{a+3}+1).
+\]
+Depth increases strictly from an index anchor to each high it
+creates. Along an index ancestry each anchor depth is therefore
+charged at most once, giving
+\[
+ Z\le m+(d+1)^2\sum_{a=1}^h(b_{a+3}+1),\qquad
+ \tau\le(d+1)m+1 .
+\]
+Substitution in \(4M\) proves the stated profile bound for the
+\emph{same} least-step algorithm. Since \(h\le m-1\), the linear
+profile consequence follows.
+
+For a full \(b\)-ary tree of height \(h\) at its natural root,
+\(b\ge2\), the level sums give \(b_{h-i}\le m/b^i\) for
+\(0\le i\le h\). At most four terms of \(\sum_{a=1}^h b_{a+3}\)
+are saturated at \(m\); the others sum to at most
+\(m\sum_{i\ge1}b^{-i}\le m\). Linear span also persists on
+rerooting. Indeed, let \(h_0\) be the natural height and let \(r\)
+have natural depth \(t\). The new height is at most \(h_0+t\).
+A vertex \(x\) contributes to at most
+\[
+  4+h_0-\operatorname{depth}(x)
+       +2\operatorname{depth}(\operatorname{lca}(r,x))
+\]
+terms of the profile sum, by the tree distance formula, where the
+lowest common ancestor and the depths are natural. The sum of the
+height deficits is at most \(\sum_{i=1}^{h_0}m/b^i\le m\).
+The sum of the common-ancestor depths is at most
+\(\sum_{i=1}^{t}m/b^i\le m\), by counting descendants of the
+depth-\(i\) ancestor of \(r\). Thus \(7m\) suffices at any root.
+If the last level is only partly full, completion to a full last
+level changes order by at most a constant factor for fixed \(b\),
+and can only increase the profile sum at the same root.
+Finally, in a subdivided binary tree the degree is bounded, and
+\(h\le\diam(S)=O(\log^2 m)\) gives the claimed estimate using
+\(b_{a+3}\le m\).
+\end{proof}
+
+\section{Bit-length packing on mixed dyadic arms}\label{sec:bit}
+
+A shift \(A\) paid at each of \(k\) serial increments costs \(kA\)
+at the far end. In the following path order the relevant indices
+are related instead by \(i\mapsto2i\) or \(2i+1\); their bit
+lengths change by one, so the total offset cost is only \(qA\).
+For packing different arms we shall recover a common scale \(D\)
+from a high label, and then recover its arm class from a congruence
+with odd multiplier \(2D+1\).
+
+\begin{lemma}[A shiftable path]\label{lem:bitblock}
+Let \(q\ge3\) be odd, \(P=2^q-1=3k+1\), and
+\(h=(P-1)/2=2^{q-1}-1\). Put \(d(0)=0\) and
+\(d(i)=1+\lfloor\log_2 i\rfloor\) for \(i\ge1\).
+Use the \(P\) tags in path order
+\[
+                  P,\ 1,\ P-1,\ 2,\ P-2,\ \ldots,\ h,\ P-h .
+\]
+For integers \(g\ge1,\ A\ge0,\ p>3kg+(q+1)A\), set
+\[
+ F(x)=
+ \begin{cases}
+       A+gx,&1\le x\le k,\\
+       p-gi-Ad(i),\quad i=P-x,&k<x\le P .
  \end{cases}
-\end{equation}
-Then $F$ assigns $P$ distinct positive labels starting at $F(P) = p$ and ending at a high label $F(P-h)$, and the $P - 1$ edge differences along the path coincide with $\{F(x) : 1 \le x \le P - 1\}$.
+\]
+The labels are distinct and positive. The path starts at \(p\),
+ends in the second range of the formula, and supplies as differences
+all its labels except \(p\).
 \end{lemma}
 
 \begin{proof}
-Each edge along the tag path joins $j$ to $P - i$ with $1 \le j \le h$ and $i \in \{j-1, j\}$, so its tag difference is $P - i - j$, running from $P - 1$ down to $1$ without repetition.
-\begin{itemize}[leftmargin=1.5em]
-\item If $1 \le j \le k$, then $P - i - j \ge P - 2k = k + 1 > k$. Moreover, $i + j$ equals either $2j - 1$ (when $i = j - 1$) or $2j$ (when $i = j$). Checking $i = 0, j = 1$ directly ($d(1) = 1 = d(0)+1$) and using binary shift for $i \ge 1$ gives $d(i + j) = d(i) + 1$ in both cases. Thus
+Since \(2^q\equiv2\pmod3\), \(k=(2^q-2)/3\) is integral. The tags
+list all integers from 1 to \(P\), since \(P-h=h+1\).
+An edge joins \(j\) to \(P-i\), where \(1\le j\le h\) and
+\(i=j-1\) or \(i=j\), in that order for each \(j\). The tag
+differences \(P-i-j\) run consecutively from \(P-1\) down to 1.
+
+For \(j\le k\), \(P-i-j\ge P-2k=k+1\).
+Here \(i+j=2i+1\) or \(2i\), and \(d(i+j)=d(i)+1\), including
+\(i=0,j=1\). Therefore
 \[
- F(P-i) - F(j) = \bigl(p - gi - A d(i)\bigr) - (A + gj) = p - g(i+j) - A d(i+j) = F(P - i - j).
+             F(P-i)-F(j)=p-g(i+j)-Ad(i+j)=F(P-i-j).
 \]
-\item If $k < j \le h$, then $i \ge k = (2^q - 2)/3 \ge 2^{q-2}$ and $i \le h = 2^{q-1} - 1$, so $d(i) = q - 1$. Meanwhile, $P - j \in [2^{q-1}, 2k] \subset [2^{q-1}, 2^q - 1]$, so $d(P-j) = q$. Since $1 \le P - i - j \le k$,
+For \(j>k\) we have \(k\le i\le h\), with
+\(k\ge2^{q-2}\) since \(2^{q-2}\ge2\).
+Thus \(d(i)=q-1\), while \(2^{q-1}\le P-j\le2k<2^q\)
+gives \(d(P-j)=q\). Now \(1\le P-i-j\le k\), and
 \[
- F(P-i) - F(j) = \bigl(p - gi - A(q-1)\bigr) - \bigl(p - g(P-j) - Aq\bigr) = g(P-i-j) + A = F(P-i-j).
+             F(P-i)-F(j)=g(P-i-j)+A=F(P-i-j).
 \]
-\end{itemize}
-Because $F(P-i)$ strictly decreases with $i$ while $F(j)$ strictly increases with $j$, and the minimum high label $p - 2kg - qA$ exceeds the maximum low label $A + kg$ by $p > 3kg + (q+1)A$, all $P$ labels are strictly positive and distinct, and every difference equals the corresponding label $F(P-i-j)$.
+
+The second range has \(0\le i\le2k\) and strictly decreases with
+\(i\). Since \(2^{q-1}\le2k<2^q\), its minimum is
+\(p-2kg-qA>A+kg\), above the largest member of the increasing
+first range. All the displayed differences are therefore positive,
+and are precisely the distinct labels asserted. Finally \(F(P)=p\)
+and \(P-h=h+1>k\).
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:bitlen}]
-For each arm $i \in \{1, \dots, \ell\}$ of length $P_i = 2^{q_i} - 1$, let $G_i = 2^{j_i}$ be the smallest power of $2$ satisfying $G_i \ge s / P_i$, so $s \le G_i P_i < 2s$. Then $\sum_{i=1}^\ell 1/G_i \le \sum_{i=1}^\ell P_i / s = 1$. Ordering arms by nondecreasing $G_i$ and selecting the least available residue modulo $G_i$ not congruent to any earlier residue $r_b \bmod G_b$ yields pairwise disjoint residue classes $r_i \bmod G_i$ ($0 \le r_i < G_i$): at step $i$, earlier classes exclude exactly $G_i \sum_{b < i} 1/G_b \le G_i - 1$ residues.
+\begin{proof}[Proof of Theorem~\ref{thm:bit}]
+Separate low labels by residue classes, not by disjoint intervals:
+an interval shift of order \(s\) could still cost order \(qs\).
+We choose the high-label deficits to encode the same residue classes
+after their scales have been identified.
 
-Set $K = 5$ and $g_i = 2 K G_i$. Since $\gcd(2G_i, K) = 1$, choose the unique integers $A_i, u_i$ satisfying
+Let \(G_i=2^{j_i}\) be the smallest power of two at least \(s/P_i\).
+Then \(s\le G_iP_i<2s\) and \(\sum_i1/G_i\le\sum_i P_i/s=1\).
+In nondecreasing order of \(G_i\), choose the least residue
+\(0\le r_i<G_i\) whose class misses all previously chosen classes.
+Indeed each previous modulus divides \(G_i\); the excluded residues
+number \(G_i\sum_{b<i}1/G_b\le G_i-1\), using the current arm's
+summand \(1/G_i\).
+
+Put \(K=5,\ g_i=2KG_i\). Choose
 \begin{align*}
- 0 \le A_i < 2 K G_i, &\qquad A_i \equiv 2 r_i \pmod{2G_i}, \qquad A_i \equiv 1 \pmod K, \\
- K G_i \le u_i < 2 K G_i, &\qquad u_i \equiv (2 j_i + 1) r_i \pmod{G_i}, \qquad u_i \equiv j_i \pmod K.
+ 0\le A_i<2KG_i,\qquad&
+ A_i\equiv2r_i\pmod{2G_i},\qquad A_i\equiv1\pmod K,\\
+ KG_i\le u_i<2KG_i,\qquad&
+ u_i\equiv(2j_i+1)r_i\pmod{G_i},\qquad u_i\equiv j_i\pmod K.
 \end{align*}
-Label the spider center $0$. On arm $i$, apply Lemma~\ref{lem:bitlen-block} with $p_i = 1000s - u_i$, $g_i$, and $A_i$, attaching the root to the starting vertex $F(P_i) = p_i$ (whose root edge supplies difference $p_i$).
+Both choices exist uniquely by coprimality, including when \(G_i=1\).
+Give the center label zero and use the path formula on arm \(i\)
+with starting label \(p_i=1000s-u_i\).
 
-We check global disjointness and range. Every low label $A_i + g_i x$ is even with $(A_i + g_i x)/2 \equiv r_i \pmod{G_i}$, so different arms have disjoint low labels; moreover, $A_i + g_i k_i < 2KG_i(1 + P_i/3) < 20s$. Every high label has the form $1000s - Y$ with
+Write \(k_i=(P_i-1)/3\). Each low label is even and its half is
+\(r_i\bmod G_i\); it is less than \(2KG_i(1+P_i/3)<20s\), since
+\(P_i\ge7\) and \(G_iP_i<2s\). Each high label is \(1000s-Y\) with
 \[
- Y = u_i + 2 K G_i a + d(a) A_i, \qquad 0 \le a \le 2(P_i - 1)/3.
+      Y=u_i+2KG_i a+d(a)A_i,\qquad 0\le a\le2k_i .
 \]
-Using $d(a) \le a$, we have $Y < 2KG_i(1 + 2a) < 4KG_i P_i < 40s$, which separates high and low bands and verifies $p_i > 3k_i g_i + (q_i + 1)A_i$.
+Since \(d(a)\le a\), we have
+\(Y<2KG_i(1+2a)<4KG_iP_i<40s\). In particular the minimum high
+exceeds the maximum low even on its own arm, which is exactly the
+strict parameter inequality of Lemma~\ref{lem:bitblock}. Low labels
+on different arms are disjoint, and no high equals a low.
 
-To rule out high-high collisions between distinct arms, define the \emph{scale index} $D = j_i + d(a)$. Observe that
+For the remaining comparison set \(D=j_i+d(a)\). We claim
 \[
- K 2^D \le Y < 6 K 2^D \qquad \text{and} \qquad Y \equiv j_i + d(a) = D \pmod K.
+                   K2^D\le Y<6K2^D,\qquad Y\equiv D\pmod K .
 \]
-Indeed, for $a = 0$ this is $K G_i \le u_i < 2 K G_i$; for $a \ge 1$, we have $2^{d(a)-1} \le a < 2^{d(a)}$, so $2 K G_i a \ge K 2^D$ and $Y < 2 K G_i + 2 K 2^D + 2 K G_i \cdot 2^{d(a)-1} < 6 K 2^D$ (using $d(a) \le 2^{d(a)-1}$ for $a \ge 1$). Thus two equal deficits $Y$ have scale indices $D, D'$ satisfying $2^{|D-D'|} < 6$, i.e., $|D - D'| \le 2$, while $Y \equiv D \equiv D' \pmod 5$ forces $D = D'$. At this common scale $D$,
+For \(a=0\) the bounds follow from the interval for \(u_i\).
+Otherwise, with \(d=d(a)\), use \(2^{d-1}\le a<2^d\) and
+\(d\le2^{d-1}\). The middle term \(2KG_i a\) gives the lower
+bound, and the three terms together are less than
+\(2KG_i+2K2^D+2KG_i2^{d-1}\le4K2^D\).
+The congruence follows from those for \(u_i,A_i\).
+Equal deficits have scale indices differing by at most two since
+\(2^{|D-D'|}<6\); congruence modulo five then forces \(D=D'\).
+At this common scale,
 \[
- Y \equiv u_i + d(a) A_i \equiv (2j_i + 1)r_i + 2 d(a) r_i = (2D + 1) r_i \pmod{G_i}.
+                  Y\equiv (2j_i+1+2d(a))r_i
+                    =(2D+1)r_i\pmod{G_i}.
 \]
-Because $2D + 1$ is odd and $G_i$ is a power of $2$, equality of $Y$ between two arms $i, i'$ implies $r_i \equiv r_{i'} \pmod{\min(G_i, G_{i'})}$, contradicting disjointness of their residue classes. Thus all labels lie in $[0, 1000s]$ and are distinct, proving Theorem~\ref{thm:bitlen}.
+Equality between arms would, by oddness of \(2D+1\), give equal
+residues modulo the smaller of the two powers of two. This
+contradicts disjointness of the classes. Thus all labels are
+distinct and in \([0,1000s]\). On each arm its root edge supplies
+\(p_i\), exactly the label omitted by its internal differences.
+Multiset addition proves the theorem.
 \end{proof}
 
-\section{Two-anchor virtual-edge skipping and proof of Theorem~\ref{thm:subquad}}\label{sec:subquad}
+\section{Skipping with two fixed anchors}\label{sec:sub}
 
-Any local diagonal block anchored at a single positive label $p$ must place all its new labels strictly below $p$, which forces $\Omega(m^2)$ serial drop along a path of $\Theta(m)$ blocks. To break this barrier on arbitrary rooted trees, we allow a pilot to jump across an entire weight-bounded segment to a high endpoint, creating a \emph{virtual edge} between two positive anchors $a, b$ whose difference $|a-b|$ is restored later by marching inward from \emph{both} anchors simultaneously.
+\subsection{The serial obstruction and the substitution rule}
 
-\subsection{The two-anchor operation and pilot units}
+The preceding long block exploits a particular path order. To
+incorporate arbitrary branches we want bounded local operations,
+but merely optimizing the steps in a serial chain of such
+operations cannot suffice.
 
-A \emph{virtual edge} between two already-labeled positive vertices $a, b$ represents an unembedded path between them together with all off-path subtrees attached to its internal vertices. Filling the virtual edge $ab$ obeys the exact multiset accounting rule
-\begin{equation}\label{eq:virtual-rule}
- \{\!\{\text{differences supplied}\}\!\} = \{\!\{|a - b|\}\!\} \uplus \{\!\{\text{new vertex labels}\}\!\}.
+\begin{proposition}[Single-anchor obstruction]\label{prop:serial}
+Consider a nonempty addition using only a positive integer anchor
+\(p\) and distinct new positive integer labels different from \(p\).
+Suppose its new edge differences equal its new labels as multisets.
+Then the largest new label \(y\) is strictly less than \(p\).
+Moreover, if the next anchor is any new label \(q\), the drop \(p-q\)
+is at least one of the new labels. Consequently a serial chain of
+\(L\) such additions in an injective labeling drops by at least
+\(L(L+1)/2\).
+\end{proposition}
+
+\begin{proof}
+If \(y>p\), all available labels are positive and at most \(y\);
+no two have difference \(y\). Equality \(y=p\) is excluded by
+injectivity. An edge realizing \(y\) therefore has upper endpoint
+at most \(p\) and lower endpoint with label \(x\le p-y\). This
+lower endpoint is new, and \(p-q\ge p-y\ge x\). In a serial chain
+the charged labels \(x\) belong to disjoint sets of new vertices
+and are distinct positive integers. Summing proves the assertion.
+\end{proof}
+
+In particular a path covered serially by \(\Theta(m)\) bounded-size
+blocks has a quadratic drop, not merely a monotone sequence of
+anchors. In \eqref{eq:block}, for example, an end-rooted path has
+\(\lfloor(m-2)/3\rfloor\) consecutive three-edge blocks after the
+first root edge, with terminal index increase twice the sum of their
+distinct steps.
+
+We change what an addition must preserve. Let an edge between two
+already assigned positive anchors \(a,b\) stand for an unfilled
+path, including the off-path trees at its internal vertices. Its
+replacement must satisfy
+\begin{equation}\label{eq:virt}
+ \ms{\text{replacement differences}}
+       =\ms{|a-b|}\uplus\ms{\text{new vertex labels}} .
 \end{equation}
-By substitution, any composition of ordinary single-anchor additions and virtual-edge fillings preserving \eqref{eq:virtual-rule} yields $V^+(f) = E^-(f)$ globally once all labels are injective.
+Differences on any still-virtual edges are counted at their displayed
+endpoints. Removing the old copy of \(|a-b|\) and adding the left
+side of \eqref{eq:virt} then preserves the diagonal equality on
+the assigned tree with virtual edges. At a one-anchor addition
+there is no old edge to remove and no old-difference term.
 
-A \emph{pilot} starting from an existing high anchor $p$ in a chosen path direction places a low vertex of step label $t$, promotes $k \ge 0$ side children of that low vertex, places a main high vertex, and places a high endpoint. Setting $c = k + 2$, the labels are
-\[
- \text{low: } t, \quad \text{promoted children: } p - i t \ (1 \le i \le k), \quad \text{main high: } p - (k+1)t, \quad \text{endpoint: } p - c t,
-\]
-with $p - ct > t > 0$. The edge between the main high vertex and the endpoint may be \emph{virtual}; its difference is $t$, while the $c$ actual edges incident to the low vertex supply $p - t, p - 2t, \dots, p - ct$. Unpromoted children of the low vertex remain unembedded and will be handled recursively from the low vertex $t$.
+Our basic unit, a \emph{pilot}, spends a step \(t\) on three
+successive path positions, except that its last position can be far
+ahead on the actual path. From \(p\), put \(t\) at the low vertex,
+promote \(k\ge0\) off-path children there with labels \(p-it\)
+(\(1\le i\le k\)), put \(p-(k+1)t\) at the main high vertex, and
+put \(p-ct\) at the endpoint, where \(c=k+2\). The edge from main
+high to endpoint may be virtual. When \(p-ct>t>0\), the \(c\) edges
+at the low vertex give \(p-t,\ldots,p-ct\), and the last edge gives
+\(t\). These \(c+1\) differences are exactly the \(c+1\) new
+labels. Unpromoted children stay at their actual parent for later
+work. Here ``high'' refers to the role in this pilot, not to a
+global interval.
 
-Concatenating a sequence of pilots from $a$ ends at $a - \lambda$, where $\lambda = \sum_i c_i t_i$. To realize \eqref{eq:virtual-rule} between distinct anchors $a$ and $b$, we grow a forward pilot sequence from $a$ and a backwards pilot sequence from $b$ subject to the matching constraint
+To fill an old virtual edge, run pilots inward on both sides. If the
+forward steps and coefficients are \(t_i,c_i\) and the backward
+ones are \(u_j,e_j\), impose
 \begin{equation}\label{eq:match}
- \sum_i c_i t_i = \sum_j e_j u_j = \lambda,
+                  \sum_i c_it_i=\sum_j e_ju_j=\lambda .
 \end{equation}
-and join their two final endpoints $a - \lambda$ and $b - \lambda$ by a single actual edge, supplying the required difference $|(a-\lambda) - (b-\lambda)| = |a - b|$. Crucially, filling a virtual edge created between a pilot's main high vertex and its endpoint $p - ct$ never modifies $p - ct$, preventing serial accumulation down long paths.
+A single joining edge from \(a-\lambda\) to \(b-\lambda\) gives
+\(|a-b|\). The pilots have supplied their new labels, so the union
+satisfies \eqref{eq:virt}. In particular, later filling a pilot's
+own virtual edge does not change the label from which its
+continuation starts.
 
-\subsection{Recursive task types and the weight-based path planner}
+\paragraph{A numerical substitution.}
+Start at \(200\) and use step \(27\) with no promotions. The pilot
+\(200,27,173,146\) has differences \(173,146,27\); let the edge
+\(173,146\) stand for a path of 13 edges. From \(173\) take steps
+\(5,8\); from \(146\) take steps \(6,7\). The two inward lists,
+including their starting anchors, are
+\[
+ \begin{array}{c|rrrrrrr}
+  \text{forward}&173&5&168&163&8&155&147\\
+  \text{backward}&146&6&140&134&7&127&120 .
+ \end{array}
+\]
+Their losses are both \(26\). The six forward differences are
+\(168,163,5,155,147,8\); the six backward differences are
+\(140,134,6,127,120,7\). They list the twelve new labels exactly
+once. Joining \(147\) to \(120\) restores \(27=173-146\) on the
+thirteenth edge. Thus the old virtual difference has been replaced,
+not counted twice.
 
-We decompose the tree recursively into two task types:
-\begin{itemize}[leftmargin=1.5em]
-\item \emph{Type~I:} At an existing positive anchor $p$, embed a specified child $b$ and its entire descendant subtree. Its size $s$ is the order of the subtree rooted at $b$.
-\item \emph{Type~II:} Fill a virtual edge between distinct existing positive anchors $a, b$ connected by an actual path of $1 + 3g$ edges ($g \ge 4$), together with all off-path subtrees attached to the $3g$ internal path vertices. Its size $s$ counts the $3g$ internal vertices and all their off-path trees (excluding $a, b$ and bushes at $a, b$).
-\end{itemize}
+\subsection{Tasks and planning by weight}
 
-For a Type~I task at anchor $p$ and child $b$: if $b$ has height at most $1$ (in edges), \emph{defer} the entire subtree of $b$ to the global finishing pass. Otherwise, construct a heavy path starting with edge $pb$ and repeatedly descending to a child of largest subtree size (breaking ties by input order), taken in units of three edges. After each three-edge unit, continue only if the stopping vertex has a largest-subtree child of height at least $2$; otherwise stop. Every unit started this way completes (a vertex of height $\ge 2$ has a non-leaf largest child). Every off-path child tree met along this heavy path has size at most $s/2$, with at most one exception: the largest child at the final stopping vertex, which has height at most $1$ and is deferred.
+A long skip is useful only if its later filling is a smaller
+problem. We charge the bushes to the vertices being skipped rather
+than measuring a skip by path length alone. A separate heavy-child
+choice will control side tasks when we start with just one anchor.
 
-For a Type~II task on $1 + 3g$ edges ($g \ge 4$): reserve the final two triples at the $b$-end to be traversed backwards from $b$ (with no skipping) and one joining edge for \eqref{eq:match}, leaving $g - 2 \ge 2$ forward triples from $a$.
+There are two tasks; their sizes always count \emph{fresh vertices}.
+\begin{description}[leftmargin=*,style=nextline]
+\item[Type I.] At an assigned positive anchor add one specified child
+and its entire descendant tree. Its size \(s\) is the order of that
+tree. If the child has height at most one, record this addition for
+the finish instead of building a scaffold.
+\item[Type II.] Replace a virtual edge \(ab\) whose actual path has
+\(1+3g\) edges, \(g\ge4\). Its size \(s\) counts the \(3g\)
+internal vertices and all their off-path trees, but neither anchor
+nor any bush at an anchor. Off-path child trees are directed away
+from the path, also when a pilot runs backwards.
+\end{description}
 
-To plan the forward triples (in either Type~I or Type~II), weight each triple by the number of its three path vertices plus the sizes of all off-path trees attached to them; total forward weight is at most $s$.
-\begin{enumerate}[leftmargin=1.8em]
-\item In Type~II, isolate the first forward triple as its own single-triple group.
-\item Partition the remaining forward triples greedily in order into maximal contiguous groups of weight at most $s/2$ (any triple of weight $> s/2$ forms its own singleton group). This yields at most three groups, because any two adjacent groups together exceed $s/2$, so four groups would exceed $s$.
-\item Each group of at most $4$ triples becomes ordinary single-triple pilots (one per triple). Each group of $v \ge 5$ triples becomes \emph{one} skipping pilot whose low and main high vertices are the first two reached vertices and whose endpoint is the very last vertex of the group. The skipped interval from the main high vertex to the endpoint has $1 + 3(v-1)$ edges ($v - 1 \ge 4$) and forms a Type~II subtask of size at most $s/2$ (since all its vertices come from the group, which has weight $\le s/2$).
+For a nondeferred Type I task take the edge to its specified child
+and then follow children of largest subtree size, in units of three
+edges. After a unit, choose a largest child at the stopping vertex
+if there is one; begin another unit through it only if it has height
+at least two. Each started unit can be completed: its first reached
+vertex has height at least two, hence some child of size at least
+two; a largest child is therefore non-leaf and has a child for
+the third edge. Stopping after just one unit is allowed. At every
+vertex where the path follows a largest child, any other child
+tree has size at most \(s/2\), since two children at least as large
+as that other child fit in the task. At the terminal vertex the same
+argument applies except to its selected largest child, if any.
+That child has height at most one and is deferred regardless of
+size. The terminal vertex will always be high.
+
+For Type II, reserve the last two triples for ordinary pilots from
+\(b\) backwards, and reserve the edge immediately preceding those
+six edges as joining edge. There are \(3(g-2)\) edges forward from
+\(a\), with \(g-2\ge2\). The forward and backward triples reach
+\(3(g-2)+6=3g\) different internal vertices before compression.
+
+Use the following grouping for the forward triples of either task
+(all triples in Type I). Give each reached path vertex weight one
+plus the orders of its off-path trees, and each triple the sum of
+its three vertex weights. These weights have total at most \(s\).
+\begin{enumerate}[leftmargin=*]
+\item In Type II isolate the first forward triple for one ordinary
+pilot. Do this whether its weight exceeds \(s/2\) or not.
+\item On the remaining list take consecutive maximal initial groups
+of weight at most \(s/2\), taking an overweight triple alone when
+it is next. There are at most three such groups. Indeed any two
+adjacent groups in this list have combined weight greater than
+\(s/2\), either by overweight or because the first could not
+include the first triple of the second. Four groups, paired in
+order, would have total weight greater than \(s\). This argument
+does not use adjacency to the isolated triple.
+\item Use ordinary pilots on groups of at most four triples. On a
+group of \(v\ge5\) triples use one skipping pilot, reaching the
+first two vertices and the last vertex of the group. The gap from
+the second to the last has \(3v-2=1+3(v-1)\) edges. It gives a
+Type II task with \(v-1\ge4\); its internal vertices and their
+bushes are part of the group, of weight at most \(s/2\) since an
+overweight triple was a singleton.
 \end{enumerate}
 
-Counting pilots shows every Type~I scaffold uses at most $3 \cdot 4 = 12$ pilots, and every Type~II scaffold uses at most $1 + 12 + 2 = 15$ pilots (with at least $2$ forward pilots and exactly $2$ backwards pilots). Off-path child trees at reached high vertices and children of promoted vertices become Type~I subtasks; unpromoted children of low vertices become Type~I subtasks anchored at their low vertex.
+Thus there are at most 12 pilots in Type I and at most
+\(1+12+2=15\) in Type II. In Type II there are at least two
+forward pilots: the isolated one and at least one from the
+nonempty remaining list. There are exactly two backward pilots,
+neither skipping. The last reached vertex of each group is its
+endpoint, so the reserved joining edge has the required endpoints.
 
-\subsection{Partial promotion inequality}
+For clarity, the ownership of all remaining vertices is as follows.
+Bushes at internal vertices of a new gap belong only to that gap.
+Off-path child trees at reached highs are one-anchor tasks, as are
+the child trees \emph{of} a promoted child, whose root is already
+assigned. Unpromoted child trees at a low vertex are one-anchor tasks
+there. Height-at-most-one additions can always be recorded directly
+for the finish. These rules partition the fresh vertices outside
+the scaffold and do not reassign a shared anchor. In Type I every
+nondeferred side tree at a high has size at most \(s/2\), also for
+the children of a promoted root, by the heavy descent above. In
+Type II no such restriction on side trees is asserted.
 
-Fix the absolute constants
+\subsection{Partial promotion}
+
+Promoting all \(d\) side children at a low vertex could make both
+its drop coefficient \(d+2\) and the common multiple used for
+matching arbitrarily large. Promoting too few, on the other hand,
+leaves a large subtree to be paid for by the low label itself.
+We bound the product of the coefficient and the budget needed by
+the largest unpromoted tree.
+
+Set
 \[
- u = 65536, \qquad \alpha = \frac{u}{u + 1} = \frac{65536}{65537}, \qquad R = 2^u, \qquad \varepsilon = \frac{1}{1024}.
+ u=65536,\qquad \alpha=\frac{u}{u+1},\qquad
+ R=2^u,\qquad \eps=1/1024 .
 \]
 
-\begin{lemma}[Partial promotion]\label{lem:partial-prom}
-At any low pilot vertex inside a task of size $s$, sort the sizes of its $d$ off-path child subtrees as $s_1 \ge s_2 \ge \dots \ge s_d$ (with $s_{d+1} = 0$). Since $\sum_{i=1}^d s_i \le s$, there exists $0 \le k \le \min(d, R)$ such that
-\begin{equation}\label{eq:partial-prom}
- (k + 2) s_{k+1}^\alpha \le \varepsilon s^\alpha.
+\begin{lemma}[Partial promotion]\label{lem:prom}
+If \(s_1\ge\cdots\ge s_d>0\) are the side subtree sizes at a low
+vertex of a size-\(s\) task, extend the list by zeros. Some
+\(0\le k\le\min(d,R)\) satisfies
+\begin{equation}\label{eq:prom}
+                        (k+2)s_{k+1}^{\alpha}\le\eps s^\alpha .
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-If $d \le R$, then $k = d$ gives $s_{d+1} = 0$. Otherwise suppose \eqref{eq:partial-prom} fails for every $0 \le k < R$. Then $s_{k+1} > s\, \varepsilon^{1/\alpha} (k+2)^{-1/\alpha}$ for $0 \le k < R$, and summing yields
+Their sum is at most \(s\). For \(d\le R\) one may take \(d\),
+including \(d=0\). Otherwise failure for \(k=0,\ldots,R-1\)
+would give
 \[
- \sum_{i=1}^R s_i > s\, \varepsilon^{1/\alpha} \sum_{j=2}^{R+1} j^{-1 - 1/u}.
+ \sum_{i=1}^R s_i>
+ s\eps^{1/\alpha}\sum_{j=2}^{R+1} j^{-1-1/u}.
 \]
-For $2 \le j \le R = 2^u$, we have $j^{-1/u} \ge 1/2$, while grouping by dyadic intervals gives $\sum_{j=2}^{2^u} 1/j = \frac{1}{2} + \sum_{r=1}^{u-1} \sum_{j=2^r+1}^{2^{r+1}} 1/j \ge u/2$. Since $1024 = 2^{10} < 2^u$, we also have $\varepsilon^{1/\alpha} = \frac{1}{1024} \cdot 1024^{-1/u} > \frac{1}{2048}$. Hence
-\[
- \sum_{i=1}^R s_i > s \cdot \frac{1}{2048} \cdot \frac{1}{2} \cdot \frac{u}{2} = 8s > s,
-\]
-a contradiction.
+Up to \(R\), \(j^{-1/u}\ge1/2\). Also
+\(\sum_{j=2}^{2^u}1/j\ge u/2\): use \(1/2\) and the groups
+\(2^i<j\le2^{i+1}\) for \(1\le i<u\), each contributing at least
+\(1/2\). Since \(\eps^{1/\alpha}=2^{-10}2^{-10/u}>1/2048\),
+the lower bound exceeds \(s u/(2048\cdot4)=8s\), a contradiction.
 \end{proof}
 
-At every low pilot vertex we choose the least feasible $k$ in Lemma~\ref{lem:partial-prom} and promote its $k$ largest off-path children. Thus every pilot coefficient satisfies $c = k + 2 \le r_0 := \min(m, R) + 2$.
+Use the least feasible \(k\) and promote the first \(k\) children.
+The coefficient \(c=k+2\) is at most \(\min(m,R)+2\), and one
+low label of size at least \(Ws_{k+1}^\alpha\) can serve as anchor
+for \emph{each} unpromoted child. It need not be the sum of those
+budgets: the child additions start separately from the same anchor.
 
-\subsection{Integer loss units, factor-\texorpdfstring{$\{1,2,4\}$}{(1,2,4)} hyperplane avoidance, and budgets}
+\subsection{Integral matched drops and collision avoidance}
 
-For $m \ge 2$, define
-\begin{equation}\label{eq:subquad-params}
-\begin{aligned}
- r_0 &= \min(m, R) + 2, & T_0 &= 1000(m + 1), & H &= 100(r_0 + 1)(m + 1), \\
- W &= 10^4\bigl((r_0 + 1)T_0 + r_0^{15}(H + 1)\bigr), & B_1(s) &= W s^\alpha, & B_2(s) &= \tfrac{5}{4} W s^\alpha.
-\end{aligned}
+We choose the steps of a whole scaffold together so that their
+drops can match without divisibility assumptions on the anchors.
+In addition to equality we forbid ratios \(2\) and \(4\) in both
+directions: this protects future halves and quarters of selected
+parents even though there are no global high and low bands.
+
+For \(m\ge2\) put
+\begin{align}
+ r_0&=\min(m,R)+2,\qquad T_0=1000(m+1),\qquad
+ H=100(r_0+1)(m+1),\nonumber\\
+ W&=10^4\big((r_0+1)T_0+r_0^{15}(H+1)\big),\qquad
+ B_1(s)=Ws^\alpha,\qquad B_2(s)=\tfrac54Ws^\alpha .
+ \label{eq:param}
+\end{align}
+A nondeferred Type I task requires an anchor of at least \(B_1(s)\);
+Type II requires two of at least \(B_2(s)\). For a deferred task we
+need only a parent of at least \(T_0\). The positive labels in the
+main construction will satisfy, at different vertices,
+\begin{equation}\label{eq:factors}
+                  x\ne\gamma y\qquad
+             \bigl(\gamma\in\Gamma=\{1,2,4,1/2,1/4\}\bigr).
 \end{equation}
-We maintain two invariants throughout the main recursion: (a) every Type~I anchor has label at least $B_1(s)$ and both Type~II anchors have labels at least $B_2(s)$; and (b) all positive main labels assigned so far are pairwise distinct \emph{even up to multiplication by any factor in $\{1, 2, 4, 1/2, 1/4\}$}.
 
-To instantiate a scaffold of at most $15$ pilots, let $D = \lcm_i c_i \le r_0^{15}$ over all pilots in the scaffold, and parametrize each pilot's drop as $D z_i$ (so its step is the integer $t_i = (D/c_i) z_i$), with integer lower bound
-\begin{equation}\label{eq:l-bound}
- l_i = \left\lceil \frac{c_i\bigl(T_0 + W s_{k_i + 1}^\alpha\bigr)}{D} \right\rceil.
+In one scaffold let \(D\) be the least common multiple of all its
+coefficients, so \(D\le r_0^{15}\). Use a loss \(Dz_i\) for pilot
+\(i\) of coefficient \(c_i\); its integer step is \((D/c_i)z_i\).
+For this pilot write \(s_{k_i+1}\) for its largest unpromoted size,
+or zero. Start with the lower bound
+\begin{equation}\label{eq:lower}
+      l_i=\left\lceil c_i(T_0+W s_{k_i+1}^{\alpha})/D\right\rceil .
 \end{equation}
-In Type~I, take independent coordinates $z_i = l_i + x_i$ with $x_i \in \{0, \dots, H\}$. In Type~II, start all units at $l_i$, increase either the first forward entry or the last backwards entry on the smaller-sum side to equalize the two initial sums, and then bump \emph{both} the first forward and last backwards entry by $+H$. Vary every forward entry and the first backwards entry independently upwards by $x_i \in \{0, \dots, H\}$, and determine the last backwards entry by equality of sums; since it drops by at most $H$ relative to its bumped base value, it stays at least $l_{\mathrm{last}}$. These independent coordinates span the full affine space of \eqref{eq:match}.
+In Type I choose \(z_i=l_i+x_i\) independently with
+\(x_i\in\{0,\ldots,H\}\).
 
-By \eqref{eq:partial-prom}, \eqref{eq:subquad-params}, and \eqref{eq:l-bound}, the total label drop on each side of any scaffold is at most
-\begin{equation}\label{eq:loss-bound}
- 15 \varepsilon W s^\alpha + 15 r_0 T_0 + 15 D + 16 D H \le \left(\frac{15}{1024} + \frac{16}{10^4}\right) W s^\alpha < \frac{1}{16} W s^\alpha.
-\end{equation}
+In Type II denote the two backward entries in order of traversal
+from \(b\) by the first and last backward entries. Start at the
+\(l_i\). Increase the first forward entry if the forward sum is
+smaller, or the last backward entry if the backward sum is smaller,
+by the difference of the sums. Next add \(H\) to \emph{both} those
+entries. Add independent \(x_i\in\{0,\ldots,H\}\) to all forward
+entries and an independent \(y\in\{0,\ldots,H\}\) to the first
+backward entry. Add \(\sum_i x_i-y\) to the last backward entry.
+The sums remain equal and the last adjustment is at least \(-H\);
+every lower bound survives. Over the reals these free coordinates
+parametrize the entire matching space, since all forward entries
+and the first backward entry are free and the last is determined.
 
-\begin{lemma}[Deterministic factor-$\{1,2,4\}$-avoiding grid choice]\label{lem:hyperplane}
-There exists an integer choice of the independent grid coordinates $x_i \in \{0, \dots, H\}$ such that all newly placed labels satisfy invariant \textup{(b)} against all old positive labels and against one another.
+By \eqref{eq:prom}, each initial loss \(Dl_i\) is at most
+\(r_0T_0+\eps Ws^\alpha+D\). In Type II the common initial total
+after equalization is the \emph{larger} initial total, and the
+subsequent increase per side is at most \(16DH\). The same upper
+bounds suffice in Type I. Thus the total loss on either side is
+bounded by
+\begin{align}
+ 15\eps Ws^\alpha+15r_0T_0+15D+16DH
+ &\le \left(\frac{15}{1024}+\frac{16}{10^4}\right)Ws^\alpha
+ <\frac1{16}Ws^\alpha .\label{eq:loss}
+\end{align}
+Here \(s\ge1\) and the last three additive terms are at most
+\(16W/10^4\) by \eqref{eq:param}.
+
+\begin{lemma}[Factor avoidance]\label{lem:grid}
+Assume the old positive labels satisfy \eqref{eq:factors}. The free
+integer coordinates can be chosen deterministically on the indicated
+grid so that the enlarged list satisfies \eqref{eq:factors}.
 \end{lemma}
 
 \begin{proof}
-Along the $a$-side, high labels are affine forms $a - \sum_{i < j} c_i t_i - h t_j$ ($1 \le h \le c_j$) and low labels are $t_j$; similarly on the $b$-side in Type~II. We check that no forbidden equality $F_1 = \gamma F_2$ ($\gamma \in \{1, 2, 4, 1/2, 1/4\}$) holds identically on the real affine space of \eqref{eq:match}:
-\begin{itemize}[leftmargin=1.5em]
-\item On one side, all step coordinates are unrestricted and the prefix vectors subtracted in the high forms are distinct and nonzero. Two highs on the same side with $\gamma \neq 1$ have unequal zero-step constants ($a \neq \gamma a$); with $\gamma = 1$, their distinct prefixes differ by a nonconstant form.
-\item Across opposite sides in Type~II, two highs have zero-step constants $a$ and $\gamma b$, which differ by invariant~(b) on the anchors $a, b$. (When $\gamma = 1$ and both are the matching endpoints $a - \lambda = b - \lambda$, the condition reduces to $a = b$, which is empty.)
-\item A low and a high have zero-step constants $0$ versus a positive anchor multiple. Two distinct lows cannot be identically proportional because in \eqref{eq:match} there are at least two nonzero coefficients on \emph{each} side (so at least four variables subject to a single relation).
-\item Against any fixed old positive label, every new form is nonconstant.
-\end{itemize}
-Thus every forbidden equality is either empty or a proper affine hyperplane. Because every new and old label corresponds to an actual vertex of $S$, the number of new labels is $N_{\mathrm{new}} \le 15(r_0 + 1)$ and $N_{\mathrm{new}} + m_{\mathrm{old}} \le m$, so the total number of forbidden hyperplanes is at most $5 N_{\mathrm{new}} m \le 75(r_0 + 1)m < H$. Choosing coordinates successively---at each step picking the least $x_i \in \{0, \dots, H\}$ that leaves no active forbidden form identically zero in the remaining variables---eliminates at most one value per hyperplane and deterministically succeeds.
+On a side starting at \(a\), the new high forms are
+\[
+      a-\sum_{i<j}c_it_i-h t_j,\qquad 1\le h\le c_j ,
+\]
+and the new low forms are \(t_j\). Shared starting vertices of
+successive pilots are not listed again. Use the full real step
+space, restricted only by \eqref{eq:match} in Type II. It contains
+zero steps, whether or not these lie in the search box. Each
+side's step coordinates have unrestricted projection: the opposite
+side can attain any required real sum.
+
+Every new form is nonconstant by this projection, so none can be
+identically a fixed multiple of an old label. On the same side the
+vectors of the prefixes subtracted at the highs are distinct and
+nonzero: their last nonzero position is \(j\), with coefficient
+\(h\). Thus equality of two highs is not an identity; a factor
+\(\gamma\ne1\) already gives unequal constants \(a,\gamma a\).
+On opposite sides the constants \(a,\gamma b\) differ for
+\emph{every} \(\gamma\in\Gamma\) by the old-label condition on the
+two distinct anchors. This includes matched endpoints, whose
+ordinary difference is the old, nonzero anchor difference. A low
+versus a high has zero versus nonzero constant, in either comparison
+direction. Two distinct lows cannot be identically proportional:
+in Type I their coordinates are free; in Type II the only linear
+relation up to a scalar is \eqref{eq:match}, with nonzero
+coefficients in at least four positions. A relation using just two
+positions cannot be its multiple.
+
+Changing from steps to loss units and then to the free coordinates
+is an affine parametrization of that same real space. Each forbidden
+condition is therefore empty or a proper affine hyperplane in the
+free coordinates. There are at most \(N=15(r_0+1)\) new labels,
+and old and new labels together represent at most \(m\) vertices.
+Orient each pair involving a new label once; \(\Gamma\) is closed
+under inversion. There are at most \(5Nm\le75(r_0+1)m<H\)
+conditions. Choose each coordinate in turn to be the least value
+that makes no surviving affine difference identically zero in the
+remaining coordinates. A not-identically-zero affine difference
+excludes at most one value by this test: if a later coefficient is
+nonzero it excludes none, and otherwise it is a nonzero constant
+or a nonconstant one-variable form. The grid has \(H+1\) values
+at every choice, proving the lemma.
 \end{proof}
 
-\subsection{Budget closure, initialization, and universal two-level finish}
+\subsection{Budget induction and the two-level finish}
 
-We verify the budget invariants using \eqref{eq:loss-bound}:
-\begin{itemize}[leftmargin=1.5em]
-\item In Type~I, every new high label is at least $(15/16) W s^\alpha$. This funds any Type~II skipped interval of size at most $s/2$, because $\frac{5}{4} \cdot 2^{-\alpha} = \frac{5}{8} \cdot 2^{1/65537} < \frac{15}{16}$, and funds any Type~I side problem of size at most $s/2$.
-\item In Type~II, every new high label is at least $(\frac{5}{4} - \frac{1}{16}) W s^\alpha = \frac{19}{16} W s^\alpha > W s^\alpha$, which funds even a Type~I side problem of size up to $s$ as well as any Type~II skipped interval of size at most $s/2$.
-\item At every low vertex, \eqref{eq:l-bound} enforces $t_i \ge T_0 + W s_{k_i+1}^\alpha \ge B_1(s_{k_i+1})$, funding all unpromoted side problems, while every high label exceeds every step label by \eqref{eq:subquad-params}--\eqref{eq:loss-bound}, ensuring the pilot difference signs match.
-\end{itemize}
-Recursion terminates because Type~II gaps halve the size and every Type~I side task has strictly smaller size than its parent task.
+Give the root zero and its children the labels
+\(\lceil2Wm^\alpha\rceil+i\), \(1\le i\le\deg(r)\). They are
+distinct with largest-to-smallest ratio less than two, since the
+starting quantity exceeds \(m\). Their edges supply their labels.
+Start one-anchor additions for the child trees at these positive
+vertices, recording short additions rather than building scaffolds
+for them. The initial budgets and \eqref{eq:factors} hold.
 
-To initialize for $m \ge 2$, label $r$ by $0$ and assign its children $\lceil 2 W m^\alpha \rceil + i$ ($1 \le i \le \deg(r)$); these satisfy invariant~(b) (as their pairwise ratio is $< 2$), their root edges supply their labels, and they exceed $B_1(m)$. Enqueue all grandchildren of $r$ as Type~I tasks.
-
-After the main recursion terminates, group all deferred height-$\le 1$ children by their main-recursion parent $p$ (every positive main label satisfies $p \ge T_0 = 1000(m+1)$):
-\begin{enumerate}[leftmargin=1.8em]
-\item Initialize a reservation set $R_{\mathrm{res}}$ with all positive main labels together with $p/2, p/4$ for every parent $p$ having an odd number of deferred children. By invariant~(b), all these values are distinct.
-\item For each parent $p$ with an odd deferred group, give one child $p/2$. For each remaining pair of deferred children of $p$, assign $z_\pm = p/2 \pm j$ for the least $j \in \{1, \dots, 100m + 1\}$ such that $z_+, z_-, z_+/2, z_-/2$ are pairwise distinct and disjoint from $R_{\mathrm{res}}$, and insert these four values into $R_{\mathrm{res}}$. Counting $n_0$ main labels, $s_1$ singletons, and $q_1$ pairs gives $|R_{\mathrm{res}}| \le n_0 + 2s_1 + 4q_1 < 2m$; each reserved value forbids at most $4$ integers $j$ and internal equalities forbid at most $6$, so $j \le 8m + 6 < 100m + 1$ always exists.
-\item For each newly labeled deferred vertex $z$ having leaf children, give a singleton leaf $z/2$ (already reserved exclusively for $z$) if its leaf count is odd, and label remaining leaf pairs $z/2 \pm j'$ for the least $j' \in \{1, \dots, 100m + 1\}$ avoiding $R_{\mathrm{res}}$ and prior leaf labels (at most $3m$ forbidden values, excluding at most $6m$ values of $j'$). Since $p \ge 1000(m+1)$, we have $z \ge 400m + 499$ and $z/2 - (100m+1) \ge 100m + 248 > 0$, so all labels remain strictly positive and below their parents.
-\end{enumerate}
-
-Multiplying every label by $4$ clears denominators and produces an injective rooted diagonal labeling of $(S, r)$ with span at most $4(\lceil 2 W m^\alpha \rceil + m)$. Since $r_0 \le R + 2$ is an absolute constant, \eqref{eq:subquad-params} gives $W = O(m)$, hence $4(\lceil 2 W m^\alpha \rceil + m) = O(m^{1 + \alpha}) = O(m^{2 - 1/65537})$. This proves Theorem~\ref{thm:subquad}. \qed
-
-\section{Exact linear span for arbitrary spiders: proof of Theorem~\ref{thm:spider-lin}}\label{sec:spider-lin}
-
-Let $S$ be an $m$-vertex spider ($m \ge 2$) with center $v$ (any vertex of degree $\ge 3$, or an arbitrary vertex if $S$ is a path) and arbitrary root $r \in V(S)$. Because pure paths have no side branches, two simplifications crush the span all the way to $O(m)$:
-\begin{enumerate}[leftmargin=1.8em]
-\item All pilots have $k = 0$ (no side promotions), so every pilot coefficient equals $c = 2$ and no recursive budget is needed at step labels.
-\item Tasks are processed in \emph{decreasing order of remaining task size}, with lazy initialization of root arms, so that a task of size $s$ encounters only $O(m/s)$ previously labeled vertices and index drops sum geometrically.
-\end{enumerate}
-
-We work with formal high indices $z \ge 0$ (representing $M - z$), positive integer steps $t \ge 1$, and at most two extra backbone labels above $M$ when $r \neq v$. In any one-ended path task starting from a high anchor, traverse the maximal multiple of $3$ edges using the forward planner of Section~\ref{sec:subquad} (with triple weights all $3$ and $k = 0$), and defer the remaining $0, 1$, or $2$ vertices at the final high vertex. Type~II skipped intervals use the identical two-sided planner with $c = 2$ everywhere. Task size counts all fresh vertices in a top task (including its deferred tail and any lazily initialized root neighbor) and the $3g$ internal vertices in a Type~II task; every child task still has size at most half its parent's size.
-
-\subsection*{Initialization and scheduling}
-\begin{itemize}[leftmargin=1.5em]
-\item \emph{Central root ($r = v$):} Create one top task per arm. Only when that task is popped from the priority queue is its first vertex assigned the least unused nonnegative high index $z_0$, after which its remaining path is processed.
-\item \emph{Non-central root ($r \neq v$):} Let $a \ge 1$ be the distance from $r$ to $v$, and set $e = (a - 1) \bmod 3 \in \{0, 1, 2\}$. Process the backbone from $r$ to $v$ \emph{first}: assign the first $e + 1$ vertices along the path from $r$ to $v$ the labels $2^e M, 2^{e-1} M, \dots, M$ (giving $M$ high index $0$; these $e+1$ edges supply precisely the displayed labels). The remaining distance from the index-$0$ vertex to $v$ is divisible by $3$; run the forward planner on it immediately. Now $v$ is a fixed high vertex (even before any skipped backbone intervals are filled). Enqueue each arm hanging off $v$ as a one-ended task anchored at $v$, and enqueue any opposite arm hanging off $r$ as a lazily initialized root arm.
-\end{itemize}
-
-After the single backbone initialization (when $r \neq v$), always pop an available task of maximum size. For a task executed when $U$ vertices have already been labeled (including any initialization for the current task), set $H' = 100(1 + U + 50)$ and run the hyperplane grid of Section~\ref{sec:subquad} directly in integer step units (minimum $1$ per step, matching $\sum t_i = \sum u_j$ in Type~II) to avoid all equality collisions among high indices and among step labels separately (cross-comparisons between indices and steps are unnecessary once bands are separated). At most $15$ pilots introduce at most $45$ new labels and fewer than $H'$ forbidden equality hyperplanes, so the grid deterministically succeeds with each side's index increase bounded by $2(15 + 16 H')$.
-
-\subsection*{Geometric linear-budget count}
-
-View the top tasks as roots of a task forest (including the backbone strip when $r \neq v$). Their fresh vertex sets are pairwise disjoint, every child task has size at most half its parent's size, and incomparable tasks have disjoint fresh vertex sets. Hence within each dyadic size bin $[2^i s, 2^{i+1} s)$, tasks are pairwise incomparable, so at most $m/(2^i s)$ tasks lie in that bin, and at most $2m/s$ tasks in total have size at least $s$.
-
-Except for the single backbone priority initialization, no task of size $< s$ can run before a task of size $s$: if the size-$s$ task has not yet been released, it has an unprocessed ancestor of size $\ge s$ currently available in the queue. Since each task directly labels at most $50$ vertices (counting at most $15$ pilots $\times 3$ vertices plus any free start), when a task of size $s$ executes we have
+At any main task use Lemma~\ref{lem:grid}. We verify that this
+operation can be repeated.
+\begin{itemize}[leftmargin=*]
+\item In Type I every new high is at least \((15/16)Ws^\alpha\).
+A gap of size at most \(s/2\) is funded because
 \[
- U \le 50 \cdot \frac{2m}{s} + 55 \le \frac{155 m}{s}, \qquad H' = 100(1 + U + 50) \le \frac{21000 m}{s},
+       \tfrac54 W(s/2)^\alpha\le\tfrac{5}{4\sqrt2}Ws^\alpha
+                                   <\tfrac{15}{16}Ws^\alpha ,
 \]
-and its index increase on either side is at most $2(15 + 16 H') < 10^6 m / s$. Along any ancestry of tasks of sizes $s_0, s_1, \dots, s_j$ (halving at each step),
+using \(\alpha\ge1/2\). This also funds every nondeferred Type I
+side task at a high, including one at a promoted vertex. A possibly
+larger short addition at the terminal high goes directly to the
+finish.
+\item In Type II every new high is at least
+\((5/4-1/16)Ws^\alpha=(19/16)Ws^\alpha\). This funds a one-anchor
+side task even at size \(s\), and a two-anchor gap of size at most
+\(s/2\) by the preceding inequality.
+\item At every low vertex \eqref{eq:lower} gives
+\(t_i\ge T_0+Ws_{k_i+1}^\alpha\), which funds every unpromoted
+nondeferred task there. Each step is at most its side's total
+loss, less than \(Ws^\alpha/16\). The lower bounds for the highs
+therefore give \(p-c_it_i>t_i>0\) at every pilot, with \(p\) its
+own starting label. All new highs exceed \(T_0\) by \eqref{eq:param}
+and all lows are at least \(T_0\). No new label exceeds the larger
+starting anchor.
+\end{itemize}
+Every gap has at most half the task size, and each side task has
+strictly smaller size, since at least its parent or another fresh
+path vertex was assigned in the scaffold. This proves termination
+and the induction on main labels. Only height-at-most-one child
+trees at positive main parents remain.
+
+Unlike in Lemma~\ref{lem:bands}, different recursive scales may
+overlap. We reserve each first-level label \emph{and its half}:
+then a possible second-level singleton is protected before any leaf
+pairs are chosen. Condition~\eqref{eq:factors} makes all mandatory
+initial reservations compatible.
+
+Collect \emph{all} deferred children by parent \(p\), irrespective
+of which task recorded them. Let \(n_0\) be the number of positive
+main labels. Partition the deferred groups into \(s_1\) singletons
+(one at each odd group) and \(q_1\) pairs. Initialize \(R_{\rm res}\)
+with the positive main labels and \(p/2,p/4\) for each odd group.
+These entries are distinct: a collision at different original labels
+would violate \eqref{eq:factors}, and at a single label the powers
+are distinct by positivity. Assign each singleton \(p/2\).
+
+For each pair at \(p\), use \(z_\pm=p/2\pm j\) for the least
+\(1\le j\le100m+1\) such that
 \[
- \sum_{i=0}^j \frac{1}{s_i} \le \frac{2}{s_j} \le 2.
+                         z_+,\ z_-,\ z_+/2,\ z_-/2
 \]
-Free root-arm starting indices are at most $m$, and any arm anchored at $v$ inherits at most one extra backbone-initialization drop ($\le 10^6 m$). Therefore every high index is at most $4 \cdot 10^6 m$ and every step label is at most $10^6 m$.
+are mutually distinct and avoid \(R_{\rm res}\); insert all four.
+After \(q\) successful pairs the \emph{exact} size is
+\[
+ |R_{\rm res}|=n_0+2s_1+4q
+       \le n_0+2(s_1+2q_1)\le 2(m-1)-n_0<2m ,
+\]
+because \(n_0+s_1+2q_1\le m-1\). Each reserved value rules out
+at most four integers \(j\). The four displayed forms have different
+slopes, so their six pairwise comparisons exclude at most six more.
+As \(4|R_{\rm res}|+6<100m+1\), induction gives every pair.
 
-Finally, set $M = 10^9(m + 1)$. Regular high labels lie in $[0.99M, M]$, step labels in $(0, 0.01M]$, and optional backbone prefixes above $M$ are among $\{2M, 4M\}$. All deferred short tails sit at regular high parents; applying the two-pass narrow-band finish of Section~\ref{sec:quad} places them inside $[0.48M, 0.52M]$ and $[0.23M, 0.27M]$ without colliding with any other band. Multiplying by $4$ clears denominators and yields total span at most $4 \cdot 4M = 16 \cdot 10^9(m+1)$, completing the proof of Theorem~\ref{thm:spider-lin}. \qed
+For each first-level label \(z\) with an odd number of leaf children
+give one leaf \(z/2\), reserved exclusively for it. Give each leaf
+pair \(z/2\pm j'\), using the least \(1\le j'\le100m+1\) for which
+both values avoid the reservations and all prior leaf labels.
+There are fewer than \(3m\) forbidden values and at most two choices
+excluded per value. All first-level labels satisfy
+\[
+ z\ge T_0/2-(100m+1)=400m+499 ,
+\]
+and both members of a first-level pair are below their parent since
+they are positive and sum to it. At the second level
+\(z/2-(100m+1)>0\), so the same argument applies. The singletons
+are positive as well. Thus the finish is injective, never uses
+zero, and each singleton or pair supplies exactly its own labels.
 
-\section{Adversarial stress tests and computational verification}\label{sec:verif}
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:sub}]
+On the initial assigned tree the multiset of differences equals
+that of positive labels. A Type I scaffold adds its new labels
+as differences by the pilot identity. A Type II scaffold removes
+one virtual difference and replaces it by that difference plus
+its new labels by \eqref{eq:virt} and \eqref{eq:match}. These are
+induction steps on the tree with its current virtual edges, so at
+termination there is no unaccounted difference on any filled path.
+The deferred groups preserve the equality by the reflection
+identity. Injectivity makes the final equality one of sets of
+cardinality \(m-1\).
 
-All four theorems are backed by the standalone pure-Python standard-library verification script \texttt{verify\_graceful\_diagonal.py} (zero external dependencies, zero \texttt{assert} statements, producing byte-identical output under \texttt{python3 -I -B} and \texttt{python3 -O}). Table~\ref{tab:families} summarizes how the constructions handle five extremal tree families.
+Main labels are integral and the finish introduces only halves
+and quarters. Scaling by four gives span at most
+\(4(\lceil2Wm^\alpha\rceil+m)\). Since \(r_0\le R+2\) is absolutely
+bounded, \eqref{eq:param} gives \(W=O(m)\) and
+\(1+\alpha=2-1/65537\). Order one is immediate, and the padding
+assertion follows from Lemma~\ref{lem:padding}.
+\end{proof}
 
-\begin{table}[ht]
-\centering
-\caption{Behavior of the diagonal constructions across five adversarial tree families.}
-\label{tab:families}
-\begin{tabular}{lp{9.8cm}}
-\toprule
-Tree family & Diagonal-span guarantee and structural behavior \\
-\midrule
-F1. Caterpillars and brooms & Arbitrary root and leaf multiplicities handled; serial paths hit $\Omega(m^2)$ in Theorem~\ref{thm:quad} but achieve linear $O(m)$ span in Theorem~\ref{thm:spider-lin}. \\
-F2. Giant star $+$ deep core & Deleting root leaf neighbors yields exact gracefulness for arbitrary cores of size up to $\Omega(n^{1/(2-1/65537)})$ (Theorem~\ref{thm:subquad}) and explicit $\Omega(\sqrt{n/\log n})$ (Theorem~\ref{thm:quad}). \\
-F3. Mixed spiders \& $K_{1,b}^{(1)}$ & Linear $O(m)$ span for all arm lengths and all roots (Theorem~\ref{thm:spider-lin}); $1000(m-1)$ for center-rooted $2^{q_i}-1$ arms (Theorem~\ref{thm:bitlen}); $K_{1,b}^{(1)}$ needs zero branching blocks at hub root in Theorem~\ref{thm:quad}. \\
-F4. Binary \& subdivided binary & Complete binary/ternary trees satisfy $\sum b_{a+3} \le 5m$, giving linear span in Theorem~\ref{thm:quad}; edge-subdivided binary trees of diameter $O(\log^2 m)$ get $O(m\log^2 m)$ in Theorem~\ref{thm:quad}. \\
-F5. Lobsters \& $\sqrt{n}$-hub combs & Prime-divisor avoidance (Theorem~\ref{thm:quad}) and partial promotion $(k+2)s_{k+1}^\alpha \le \varepsilon s^\alpha$ (Theorem~\ref{thm:subquad}) handle unbounded internal hub degrees without blowing up step sizes or progression coefficients. \\
-\bottomrule
-\end{tabular}
-\end{table}
+\section{A linear construction for every rooted spider}\label{sec:spider}
 
-Specifically, \texttt{verify\_graceful\_diagonal.py} verifies:
-\begin{enumerate}[leftmargin=1.8em]
-\item \emph{Theorem~\ref{thm:quad}:} Exact diagonal condition $V^+(f) = E^-(f)$ and bound $3\cdot 10^6 m^2\lceil\log_2(2m)\rceil$ across $33$ adversarial trees spanning F1--F5 and random Pr\"ufer trees up to $m = 90$ (maximum observed ratio $\mathrm{span}/(m^2\log_2(2m)) = 1050.00$), plus explicit $[0, N]$ padded exact graceful labelings on small cores.
-\item \emph{Theorem~\ref{thm:bitlen}:} Exact diagonal labeling inside $[0, 1000(m-1)]$ on $6$ mixed dyadic-length spiders up to $m = 868$.
-\item \emph{Theorem~\ref{thm:subquad}:} Exact rational/integer verification of all asymptotic inequalities ($u = 65536$, $\alpha = 65536/65537$, $\varepsilon = 1/1024$, harmonic partial-promotion sum $\ge 8 > 1$, loss fraction $< 1/16$, Type~I/II continuation budgets, hyperplane count, and finishing positivity), plus live end-to-end execution of the two-anchor virtual-edge skipping, partial-promotion, factor-$\{1,2,4\}$ hyperplane, and two-level finishing engine across $34$ adversarial trees (including an $m = 2573$ stress tree triggering $111$ Type~I calls, $8$ Type~II calls, $8$ virtual skips, and live partial promotion with a promoted heavy subtree, an unpromoted height-$2$ recursive subtree, and an unpromoted leaf simultaneously at one low vertex).
-\item \emph{Theorem~\ref{thm:spider-lin}:} Live end-to-end verification of the exact linear-span arbitrary-spider algorithm across $77$ spider-root configurations covering arbitrary arm lengths and both central and non-central roots across all distance residues $a \bmod 3 \in \{0, 1, 2\}$ (maximum observed high index ratio $519.1 \le 4\cdot 10^6$ and step ratio $188.0 \le 10^6$).
-\end{enumerate}
+On spider arms there are no side trees to promote and every
+coefficient is two. Charging \(O(m)\) possible collisions at each
+of logarithmically many scales on an ancestry would introduce a
+spurious logarithm. Instead we initialize root arms lazily and
+schedule by decreasing remaining task size: at size \(s\) only
+\(O(m/s)\) vertices have been labeled, and along an ancestry the
+reciprocal sizes sum to at most two.
 
-The principal open problem suggested by this work is whether $B_{\mathrm{diag}}(m)$ can be reduced from $O(m^{2 - 1/65537})$ to $O(m \operatorname{polylog} m)$ or linear $O(m)$ for arbitrary rooted $m$-vertex trees.
+\subsection{Path tasks and initialization}
+
+Use regular high labels \(M-z\) with nonnegative integer indices,
+and positive integer steps. The root has label zero. We keep all
+regular indices distinct and all steps distinct; they will be
+realized in disjoint label bands. The only other main labels allowed
+are specified multiples of \(M\) above the regular band.
+
+In a one-ended task at a regular high, process the largest multiple
+of three edges on the available path, using the forward grouping of
+Section~\ref{sec:sub} with three unit-weight vertices per triple,
+no promotions, and threshold half the task size. If there is no
+triple use no pilot. At the final regular high defer the remaining
+path of zero, one or two edges; zero means no addition. In a skipped
+interval use the same Type II planner as before, including the
+isolated forward triple, two backward triples and joining edge.
+The size of a top task is the number of \emph{all} its fresh strip
+vertices, including any starting vertices it initializes and any
+tail it defers. The size of an interval task is its number \(3g\)
+of internal vertices. Thus all grouping weights fit in the indicated
+size and every child interval has size at most half its parent's.
+As before no scaffold has more than 15 pilots.
+
+Let \(v\) be the center. On a path one may simply take \(v=r\),
+but the following rules also work with a different choice of \(v\).
+\begin{description}[leftmargin=*,style=nextline]
+\item[Root at the center.] Release one top task per arm, without
+assigning any labels on it. When popped, the task gives its first
+vertex the least nonnegative unused regular index; its root edge
+then supplies its label. Process the remaining path from there.
+In particular an arm of length one has nothing left; an arm of
+length two has a one-edge tail.
+\item[Root away from the center.] Let \(a=\operatorname{dist}(r,v)\ge1\).
+Execute the top scaffold of the \(r\)-to-\(v\) backbone first.
+For \(e=(a-1)\bmod3\), give the first \(e+1\) vertices after \(r\)
+the labels
+\[
+                          2^eM,\ 2^{e-1}M,\ \ldots,\ M .
+\]
+The root edge supplies the first label, and each subsequent edge
+supplies its smaller label since the larger is twice the smaller.
+The last prefix vertex has regular index zero. For \(a\equiv1,2,0
+\pmod3\) the prefix lengths are respectively \(1,2,3\); thus for
+\(a=1,2,3\) the prefix ends exactly at \(v\). In every case
+\(a-e-1\) is a nonnegative multiple of three. Process those remaining
+edges from index zero, doing nothing if there are none, with
+backbone task size \(a\). There is no deferred backbone tail.
+The last endpoint is \(v\), a fixed regular high, even if backbone
+intervals are still virtual.
+
+Release the interval tasks and all other arms at \(v\). The latter
+are ordinary one-ended tasks from this already positive anchor,
+with no free starting index: an arm of length one or two there
+can be deferred in full. If \(r\) is internal on its own arm, there
+is also one path from \(r\) away from \(v\) to the arm tip; release
+it as a lazy root arm with a free first index. If \(r\) is a leaf
+there is no such task. These strips are disjoint in their fresh
+vertices. On a path the same description simply omits any nonexistent
+arm; if the chosen \(v\) is a path endpoint there are no further
+arms there.
+\end{description}
+
+\subsection{Collision search at the current task size}
+
+Apart from the prescribed backbone start, pop an available task
+of largest size, releasing its child intervals when its scaffold
+is built. Let \(U\) be the number of vertices labeled before its
+pilots, including the root and any initialization for this task.
+Use a grid with parameter
+\[
+                           H'=100(1+U+50).
+\]
+Use the matched grid of Section~\ref{sec:sub} now in \emph{step}
+units, with every lower bound one: the factor two cancels from
+\(\sum 2t_i=\sum2u_j\). Thus in a one-ended task each step is
+\(1+x_i\). In a two-ended task equalize the two initial step sums,
+bump the first forward and last backward entries by \(H'\), vary
+the forward entries and the first backward entry as before, and
+determine the last by the match. It stays at least one. Each side's
+final sum of steps is at most \(15+16H'\), using the maximum initial
+sum, a single bump per side and at most 15 independent forward
+increases. Consequently the index increase on a side is at most
+\(2(15+16H')\).
+
+To see that this grid suffices, the index forms from starting index
+\(z\) are \(z+\sum_{i<j}2t_i+h t_j\) for \(h=1,2\). Within one
+side the prefixes are different, and across sides the constants
+are different since the old indices are distinct. All index forms
+are nonconstant. All step forms are nonconstant and pairwise
+different on the real step space, since in the two-ended case the
+one matching relation uses at least four variables. Thus new versus
+old and new versus new comparisons, separately for indices and for
+steps, are proper conditions or empty, by the same projection
+argument as in Lemma~\ref{lem:grid}. There are at most 45 new forms
+and at most \(45(U+45)<H'\) comparisons. The successive grid choice
+of that lemma works. A task with no pilots requires no search.
+
+\subsection{The linear budget}
+
+For counting, make a forest out of the top strips and their nested
+intervals. Include the backbone strip if present, but count the
+other strips as separate forest roots: they inherit an anchor,
+not its fresh vertex set. Incomparable tasks have disjoint fresh
+sets and every child size is at most half the parent size. In each
+bin \([2^i s,2^{i+1}s)\), \(i\ge0\), tasks are consequently
+incomparable, and there are at most \(m/(2^i s)\) of them. At most
+\(2m/s\) tasks in the entire forest have size at least \(s\).
+
+Before a given task of size \(s\), no task smaller than \(s\)
+except possibly the backbone start could have been popped. Indeed,
+after the top tasks have been released, the first not-yet-executed
+task on the given task's ancestry is available and has size at
+least \(s\). This argument applies at each earlier pop; a pop on
+the ancestry itself also has size at least \(s\).
+
+A task directly labels at most 50 vertices: at most 45 pilot
+vertices and at most three initialization vertices. Count the root,
+at most one exceptional earlier backbone start, and at most three
+initialization vertices at the current task separately. Since
+\(1\le s\le m\), this gives, also at the backbone itself,
+\[
+ U\le 50(2m/s)+55\le155m/s,\qquad H'\le21000m/s .
+\]
+Hence \(2(15+16H')<10^6m/s\). This bounds the increase to any new
+index from its starting anchor on this scaffold, and also bounds
+each individual step.
+
+If \(s_0,\ldots,s_j\) are the sizes on an ancestry, then
+\(s_i\ge2^{j-i}s_j\), so
+\[
+                  \sum_{i=0}^j\frac1{s_i}\le\frac2{s_j}\le2 .
+\]
+An interval starts at indices fixed by its parent scaffold, not by
+intervening tasks in the schedule. Thus increases along the ancestry
+total at most \(2\cdot10^6m\). A free starting index is at most the
+number of indices already used, hence at most \(m\). A top task
+starting at \(v\) in the non-central case can inherit one additional
+backbone increase of at most \(10^6m\). We conclude that every index
+is at most \(4\cdot10^6m\) and every step at most \(10^6m\).
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:spider}]
+For \(m\ge2\) take \(M=10^9(m+1)\). Regular highs are now in
+\([0.99M,M]\), and steps in \((0,0.01M]\). In particular each
+pilot has \(p-2t>t>0\), and index-step comparisons were unnecessary.
+Any extra prefix labels are distinct members of \(\{2M,4M\}\).
+All deferred tails start at regular highs. Collecting them by
+parent, apply Lemma~\ref{lem:bands}; a two-edge tail has one vertex
+at each level, a one-edge tail only at the first. Neither band
+meets an old label. The prefix or lazy root edges supply their own
+new labels, the pilot and virtual-edge identities give multiset
+equality by substitution, and the deferred groups preserve it.
+Scaling by four gives integral span at most \(4\cdot4M\), as claimed.
+Order one needs only zero. Lemma~\ref{lem:padding} gives exact
+gracefulness under the stated padding condition.
+\end{proof}
+
+\section{Structural examples and verification criteria}
+
+The following distinctions describe what the estimates guarantee on
+some extremal shapes.
+\begin{itemize}[leftmargin=*]
+\item On caterpillars, arbitrary leaf multiplicities are permitted
+by the general constructions, including odd groups at positive
+parents. The serial path extreme in Section~\ref{sec:quad} has a
+quadratic index increase; paths and spider-shaped brooms instead
+have the linear guarantee of Theorem~\ref{thm:spider}.
+\item At a large star attached to a deep core, delete just the
+root's leaf neighbors. No diameter bound on the remaining core
+is needed for Theorem~\ref{thm:sub}; Theorem~\ref{thm:quad} also
+gives the explicit sufficient core regime of order
+\(\sqrt{n/\log(2n)}\). Neither argument counts a non-leaf neighbor
+as a padding leaf.
+\item At the hub of \(K_{1,b}^{(1)}\), Section~\ref{sec:quad} needs
+no branching blocks: each positive high neighbor has one leaf
+labeled by its half before scaling. On mixed long arms,
+Theorem~\ref{thm:bit} gives its smaller constant under its length
+hypothesis; Theorem~\ref{thm:spider} does not require that
+hypothesis or a central root.
+\item For balanced branching trees the depth sum, rather than the
+universal exponent, gives the stronger estimate. In the weighted
+planner a large bush at a skipped vertex must be paid for in its
+group; an overweight triple cannot itself be compressed.
+\item On lobsters or combs with large internal hubs, the prime test
+in Section~\ref{sec:quad} counts prime divisors, not potential
+positions along a long progression. In Section~\ref{sec:sub} it is
+the product in \eqref{eq:prom}, not independent bounds on degree
+and child size, that controls the loss at a low hub.
+\end{itemize}
+
+A direct certificate check, suitable for
+\texttt{verify\_graceful\_diagonal.py}, tests the prescribed zero,
+integrality, range, distinctness, and equality of the \emph{sorted
+lists} of positive labels and edge differences. For a padding test
+one can additionally append the unused labels and compare the full
+difference list with \(1,\ldots,N\). The discrete choices in the
+proofs need no floating-point tests. For example,
+\eqref{eq:prom} is equivalent to
+\[
+               [1024(k+2)]^{u+1}s_{k+1}^{u}\le s^{u}.
+\]
+For the ceiling in \eqref{eq:lower} one tests \(Dz-c_iT_0\ge0\)
+and \((Dz-c_iT_0)^{u+1}\ge(c_i W)^{u+1}s_{k_i+1}^u\);
+the least integer passing both tests is \(l_i\). The initial ceiling
+can be found in the same way. Grid tests are affine zero tests over
+the rationals.
+
+A regression for \emph{proper} partial promotion should test both
+that a child is promoted and that a nonempty child tree remains
+unpromoted at the same low vertex. For instance, take edges \(rp,pb\)
+and a size-\(s\) tree at \(b\), where \(s=2^{14}\). Give \(b\)
+four child trees of orders \(s-21,16,3,1\); these sum to \(s-1\).
+Take the first to be a star rooted at its hub and the other three
+to be paths rooted at an end. The first Type I task at \(p\) has
+low vertex \(b\), follows the star, and stops after one triple.
+The side sizes are \(16,3,1\). Here
+\[
+          9<2^{14\alpha-10}=\eps s^\alpha<16,
+          \qquad 2\cdot16^\alpha>16,\qquad 3\cdot3^\alpha<9 ;
+\]
+the first lower bound follows from \(\alpha>27/28\).
+Thus the least feasible \(k\) is exactly one, leaving both a
+height-two recursive addition and a leaf. Conversely, if \(k\ge1\)
+and an unpromoted child has height at least two, \eqref{eq:prom}
+forces \(s\ge3\cdot3072^{1/\alpha}\). This size test distinguishes
+a genuine mixed promotion from separate events at different vertices.
+
+The main open quantitative question here is whether arbitrary rooted
+trees admit diagonal span \(O(m\operatorname{polylog}m)\), or even
+\(O(m)\). The linear spider proof uses the absence of side tasks at
+low labels; its scheduling estimate alone does not give such a
+bound in the presence of branching.
 
 \subsection*{Author contributions and use of AI}
-Peiwei Wu and Qian Peng conceived the research program, posed the rooted diagonal graceful-span problems, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+Peiwei Wu and Qian Peng jointly developed the research and take
+responsibility for the arguments and the manuscript. Codex and
+Antigravity contributed to proof exploration, verification scripting,
+and manuscript drafting.
 
 {\small
-\begin{thebibliography}{10}\raggedright
+\begin{thebibliography}{10}
+\raggedright
 \setlength{\itemsep}{2pt}
 
 \bibitem{AAGH20}
-A. Adamaszek, P. Allen, C. Grosu, and J. Hladk\'y, \emph{Almost all trees are almost graceful}, Random Structures Algorithms \textbf{56} (2020), no.~4, 948--987.
+A. Adamaszek, P. Allen, C. Grosu, and J. Hladk\'y,
+\emph{Almost all trees are almost graceful},
+Random Structures Algorithms \textbf{56} (2020), no.~4, 948--987.
 
 \bibitem{HH01}
-P. Hrn\v{c}iar and A. Haviar, \emph{All trees of diameter five are graceful}, Discrete Math. \textbf{233} (2001), no.~1--3, 133--150.
+P. Hrn\v{c}iar and A. Haviar,
+\emph{All trees of diameter five are graceful},
+Discrete Math. \textbf{233} (2001), no.~1--3, 133--150.
 
 \bibitem{LPW26}
-S. Letzter, A. Pokrovskiy, and E. Williams, \emph{On the gracesize of trees}, preprint, \href{https://arxiv.org/abs/2511.11331}{arXiv:2511.11331}, November 2026.
+S. Letzter, A. Pokrovskiy, and E. Williams,
+\emph{On the gracesize of trees}, preprint, 2026,
+\href{https://arxiv.org/abs/2511.11331}{arXiv:2511.11331}.
 
 \bibitem{MPS21}
-R. Montgomery, A. Pokrovskiy, and B. Sudakov, \emph{A proof of Ringel's conjecture}, Geom. Funct. Anal. \textbf{31} (2021), no.~3, 663--720.
+R. Montgomery, A. Pokrovskiy, and B. Sudakov,
+\emph{A proof of Ringel's conjecture},
+Geom. Funct. Anal. \textbf{31} (2021), no.~3, 663--720.
 
 \bibitem{Niu26}
-T. Niu, \emph{Graceful labelings of spiders with three-edge legs and pendant leaves at the center}, preprint, \href{https://arxiv.org/abs/2605.02303}{arXiv:2605.02303}, May 2026.
+T. Niu,
+\emph{Graceful labelings of spiders with three-edge legs and pendant
+leaves at the center}, preprint,
+\href{https://arxiv.org/abs/2605.02303}{arXiv:2605.02303}.
 
 \bibitem{Oke26}
-O. Okechukwu, \emph{Graceful supertrees with at most $2m - \operatorname{diam}(T)$ edges}, preprint, \href{https://arxiv.org/abs/2611.01340}{arXiv:2611.01340}, October 2026.
+O. Okechukwu,
+\emph{Graceful supertrees with at most \(2m-\diam(T)\) edges},
+preprint,
+\href{https://arxiv.org/abs/2611.01340}{arXiv:2611.01340}.
 
 \bibitem{Rof26}
-R. Rofa, \emph{On the $0$-rotatability of regular spider trees of leg length $4$}, preprint, \href{https://arxiv.org/abs/2611.29448}{arXiv:2611.29448}, November 2026.
+R. Rofa,
+\emph{On the \(0\)-rotatability of regular spider trees of leg length
+\(4\)}, preprint,
+\href{https://arxiv.org/abs/2611.29448}{arXiv:2611.29448}.
 
 \bibitem{Ros67}
-A. Rosa, \emph{On certain valuations of the vertices of a graph}, in: Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach, New York, 1967, pp.~349--355.
+A. Rosa, \emph{On certain valuations of the vertices of a graph},
+in: Theory of Graphs (Internat. Sympos., Rome, 1966),
+Gordon and Breach, New York, 1967, 349--355.
 
 \bibitem{SZ26}
-S. Shan and Y. Zhong, \emph{Graceful labeling of two families of spiders}, preprint, \href{https://arxiv.org/abs/2605.14295}{arXiv:2605.14295}, May 2026.
+S. Shan and Y. Zhong,
+\emph{Graceful labeling of two families of spiders}, preprint,
+\href{https://arxiv.org/abs/2605.14295}{arXiv:2605.14295}.
 
 \end{thebibliography}
 }
